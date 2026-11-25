@@ -1,0 +1,112 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Alumni Registration - Alumni Connect{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 1.5rem auto;">
+  <div class="card">
+    <div class="section-header" style="margin-bottom: 1.25rem;">
+      <div>
+        <h2>Alumni Registration</h2>
+        <p>Reconnect with Westbridge College and mentor the next generation</p>
+      </div>
+    </div>
+
+    <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: #1E40AF;">
+      ℹ️ <strong>Alumni Verification:</strong> Alumni registrations are verified by campus administrators before your profile appears in the directory.
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.full_name.id_for_label }}">Full Name *</label>
+          {{ form.full_name }}
+          {% if form.full_name.errors %}<div class="form-errors">{{ form.full_name.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.email.id_for_label }}">Email Address *</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div class="form-errors">{{ form.email.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.password.id_for_label }}">Password *</label>
+        {{ form.password }}
+        {% if form.password.errors %}<div class="form-errors">{{ form.password.errors }}</div>{% endif %}
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.department.id_for_label }}">Graduated Department *</label>
+          {{ form.department }}
+          {% if form.department.errors %}<div class="form-errors">{{ form.department.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.graduation_year.id_for_label }}">Graduation Year *</label>
+          {{ form.graduation_year }}
+          {% if form.graduation_year.errors %}<div class="form-errors">{{ form.graduation_year.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.course.id_for_label }}">Programme / Degree</label>
+        {{ form.course }}
+        {% if form.course.errors %}<div class="form-errors">{{ form.course.errors }}</div>{% endif %}
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.current_job.id_for_label }}">Current Job Title</label>
+          {{ form.current_job }}
+          {% if form.current_job.errors %}<div class="form-errors">{{ form.current_job.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.company.id_for_label }}">Current Organization / Company</label>
+          {{ form.company }}
+          {% if form.company.errors %}<div class="form-errors">{{ form.company.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.experience.id_for_label }}">Professional Experience Summary</label>
+        {{ form.experience }}
+        {% if form.experience.errors %}<div class="form-errors">{{ form.experience.errors }}</div>{% endif %}
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.skills.id_for_label }}">Core Skills</label>
+          {{ form.skills }}
+          {% if form.skills.errors %}<div class="form-errors">{{ form.skills.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.interests.id_for_label }}">Mentorship / Professional Interests</label>
+          {{ form.interests }}
+          {% if form.interests.errors %}<div class="form-errors">{{ form.interests.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.photo.id_for_label }}">Profile Photo (Optional)</label>
+        {{ form.photo }}
+        {% if form.photo.errors %}<div class="form-errors">{{ form.photo.errors }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+        Complete Alumni Registration &rarr;
+      </button>
+    </form>
+
+    <p style="text-align: center; font-size: 0.85rem; color: #64748B; margin-top: 1rem;">
+      Already registered? <a href="{% url 'login' %}">Log in here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

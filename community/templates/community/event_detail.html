@@ -1,0 +1,60 @@
+{% extends 'community/base.html' %}
+
+{% block title %}{{ event.title }} - Westbridge College{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+  <div style="margin-bottom: 1rem;">
+    <a href="{% url 'events_public' %}" style="font-size: 0.88rem; color: #64748B;">&larr; Back to Events</a>
+  </div>
+
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+      <h2 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.8rem;">{{ event.title }}</h2>
+      <span style="background: rgba(20, 45, 75, 0.08); padding: 0.35rem 0.8rem; border-radius: 4px; font-weight: 600; color: var(--navy-primary);">
+        Capacity: {{ event.registered_count }} / {{ event.capacity }}
+      </span>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem;">
+      <p style="margin-bottom: 0.5rem;">📅 <strong>Date & Time:</strong> {{ event.event_date|date:"l, F d, Y" }} at {{ event.event_time|time:"g:i A" }}</p>
+      <p style="margin-bottom: 0.5rem;">📍 <strong>Venue:</strong> {{ event.venue }}</p>
+      {% if event.created_by %}
+        <p style="font-size: 0.85rem; color: #64748B;">Organized by: {{ event.created_by.user.get_full_name|default:event.created_by.user.username }} (Administrator)</p>
+      {% endif %}
+    </div>
+
+    <div style="margin-bottom: 2rem;">
+      <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.2rem; margin-bottom: 0.75rem;">About This Event</h3>
+      <p style="color: #334155; line-height: 1.8; white-space: pre-line;">{{ event.description|default:"No additional description provided." }}</p>
+    </div>
+
+    <!-- Registration Section -->
+    <div style="border-top: 1px solid #E2E8F0; padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      {% if user.is_authenticated and profile.is_approved %}
+        {% if is_registered %}
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <span style="color: var(--success-color); font-weight: 600;">✓ You are registered for this event</span>
+            <a href="{% url 'event_cancel' event.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Cancel your registration?')">Cancel Registration</a>
+          </div>
+        {% elif event.is_full %}
+          <span style="color: var(--danger-color); font-weight: 600;">Event is at maximum capacity.</span>
+        {% else %}
+          <a href="{% url 'event_register' event.id %}" class="btn btn-primary">One-Click Register</a>
+        {% endif %}
+      {% elif user.is_authenticated and not profile.is_approved %}
+        <p style="color: #F59E0B; font-size: 0.88rem;">Your account is pending approval. You can register once approved.</p>
+      {% else %}
+        <div>
+          <p style="font-size: 0.88rem; color: #64748B; margin-bottom: 0.5rem;">Current students and alumni must log in to register.</p>
+          <a href="{% url 'login' %}" class="btn btn-navy btn-sm">Log in to Register</a>
+        </div>
+      {% endif %}
+
+      {% if user.is_superuser or user.profile.role == 'admin' %}
+        <a href="{% url 'admin_event_delete' event.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this event?')">Delete Event (Admin)</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

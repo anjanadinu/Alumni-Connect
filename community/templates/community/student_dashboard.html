@@ -1,0 +1,158 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Student Dashboard - Westbridge College{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+  <!-- Left Sidebar Profile Info -->
+  <aside>
+    <div class="sidebar-profile-card">
+      <div class="profile-avatar-circle">
+        {% if profile.photo %}
+          <img src="{{ profile.photo.url }}" alt="{{ profile.user.get_full_name }}">
+        {% else %}
+          {{ profile.user.first_name|default:profile.user.username|first|upper }}
+        {% endif %}
+      </div>
+      <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.25rem;">
+        {{ profile.user.get_full_name|default:profile.user.username }}
+      </h3>
+      <p style="font-size: 0.82rem; color: #64748B; margin-bottom: 0.5rem;">ID: {{ profile.student_id|default:"N/A" }}</p>
+      
+      <span class="status-badge status-{{ profile.approval_status }}">
+        {{ profile.get_approval_status_display }}
+      </span>
+
+      <div style="text-align: left; margin-top: 1.25rem; font-size: 0.85rem; border-top: 1px solid #E2E8F0; padding-top: 1rem;">
+        <p><strong>Department:</strong> {{ profile.department.name|default:"Not specified" }}</p>
+        <p><strong>Course:</strong> {{ profile.course|default:"Not specified" }}</p>
+        <p><strong>Year:</strong> {{ profile.current_year|default:"Not specified" }}</p>
+        <p><strong>Email:</strong> {{ profile.user.email }}</p>
+      </div>
+
+      <div style="margin-top: 1.25rem;">
+        <a href="{% url 'profile_edit' %}" class="btn btn-outline-dark btn-sm" style="width: 100%;">✏️ Edit Profile</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Dashboard Content -->
+  <section>
+    <div class="section-header" style="margin-bottom: 1.25rem;">
+      <div>
+        <h2>Student Dashboard</h2>
+        <p>Welcome back, {{ profile.user.first_name|default:profile.user.username }}!</p>
+      </div>
+      <div>
+        <a href="{% url 'alumni_directory' %}" class="btn btn-primary btn-sm">Explore Alumni Directory &rarr;</a>
+      </div>
+    </div>
+
+    <!-- My Mentorship Requests Section -->
+    <div class="card" style="margin-bottom: 1.75rem;">
+      <h3 class="card-title">My Mentorship Requests</h3>
+      {% if mentorship_requests %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mentor Name</th>
+                <th>Company / Role</th>
+                <th>Requested Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in mentorship_requests %}
+                <tr>
+                  <td>
+                    <strong>{{ req.alumni.user.get_full_name|default:req.alumni.user.username }}</strong>
+                  </td>
+                  <td>{{ req.alumni.current_job }} at {{ req.alumni.company }}</td>
+                  <td>{{ req.created_at|date:"M d, Y" }}</td>
+                  <td>
+                    <span class="status-badge status-{{ req.status }}">
+                      {{ req.get_status_display }}
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: #64748B; font-size: 0.9rem;">
+          You have not sent any mentorship requests yet. Browse the <a href="{% url 'alumni_directory' %}">Alumni Directory</a> to connect with alumni mentors.
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- My Event Registrations Section -->
+    <div class="card" style="margin-bottom: 1.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 class="card-title" style="margin-bottom: 0;">My Event Registrations</h3>
+        <a href="{% url 'events_public' %}" class="btn btn-outline-dark btn-sm">Browse All Events</a>
+      </div>
+
+      {% if my_registrations %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Date & Time</th>
+                <th>Venue</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for reg in my_registrations %}
+                <tr>
+                  <td><strong>{{ reg.event.title }}</strong></td>
+                  <td>{{ reg.event.event_date|date:"M d, Y" }} @ {{ reg.event.event_time|time:"g:i A" }}</td>
+                  <td>{{ reg.event.venue }}</td>
+                  <td>
+                    <a href="{% url 'event_cancel' reg.event.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Cancel this registration?')">Cancel</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: #64748B; font-size: 0.9rem;">You have not registered for any upcoming events.</p>
+      {% endif %}
+    </div>
+
+    <!-- Latest Career Opportunities Preview -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 class="card-title" style="margin-bottom: 0;">Featured Career Opportunities</h3>
+        <a href="{% url 'career_opportunities' %}" class="btn btn-outline-dark btn-sm">View All Careers</a>
+      </div>
+
+      <div class="grid-2">
+        {% for opp in approved_careers %}
+          <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; background: #FAFBFD;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div>
+                <h4 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.05rem;">{{ opp.title }}</h4>
+                <p style="font-size: 0.85rem; font-weight: 600; color: #1E3E66;">{{ opp.company }} &bull; {{ opp.location }}</p>
+              </div>
+              <span style="font-size: 0.72rem; background: rgba(20,45,75,0.08); padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                {{ opp.get_opportunity_type_display }}
+              </span>
+            </div>
+            <p style="font-size: 0.82rem; color: #64748B; margin: 0.5rem 0;">{{ opp.description|truncatewords:15 }}</p>
+            <a href="{{ opp.application_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm" style="width: 100%;">
+              Apply Externally &nearr;
+            </a>
+          </div>
+        {% empty %}
+          <p style="color: #64748B; font-size: 0.9rem; grid-column: 1 / -1;">No approved career posts available right now.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

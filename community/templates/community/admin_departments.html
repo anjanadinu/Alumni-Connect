@@ -1,0 +1,70 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Department Management - Westbridge College{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h2>Department Management</h2>
+    <p>Configure academic departments used in student/alumni registrations and search filters</p>
+  </div>
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-dark btn-sm">&larr; Back to Dashboard</a>
+</div>
+
+<div class="grid-2">
+  <!-- Add Department Form -->
+  <div class="card">
+    <h3 class="card-title">+ Add New Department</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ form.name.id_for_label }}">Department Name *</label>
+        {{ form.name }}
+        {% if form.name.errors %}<div class="form-errors">{{ form.name.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">Department Description (Optional)</label>
+        {{ form.description }}
+        {% if form.description.errors %}<div class="form-errors">{{ form.description.errors }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Create Department</button>
+    </form>
+  </div>
+
+  <!-- Departments List -->
+  <div class="card">
+    <h3 class="card-title">Existing Departments ({{ departments.count }})</h3>
+    {% if departments %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Department Name</th>
+              <th>Enrolled / Alumni</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in departments %}
+              <tr>
+                <td>
+                  <strong>{{ d.name }}</strong>
+                  {% if d.description %}<br><small style="color: #64748B;">{{ d.description }}</small>{% endif %}
+                </td>
+                <td>{{ d.profile_count }} profiles</td>
+                <td>
+                  <a href="{% url 'admin_department_delete' d.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete department {{ d.name }}?')">Delete</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: #64748B; font-size: 0.9rem;">No departments created yet. Add your first department using the form.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

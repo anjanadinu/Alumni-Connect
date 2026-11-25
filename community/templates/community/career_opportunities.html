@@ -1,0 +1,61 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Career Opportunities - Westbridge College{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h2>Career Opportunities</h2>
+    <p>Exclusive internships and jobs posted by Westbridge alumni and verified by administrators</p>
+  </div>
+  {% if user.profile.role == 'alumni' and user.profile.is_approved %}
+    <a href="{% url 'submit_career' %}" class="btn btn-primary btn-sm">+ Post Job / Internship</a>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+  {% for opp in opportunities %}
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+          <div>
+            <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; background: rgba(20,45,75,0.08); padding: 3px 8px; border-radius: 4px; color: var(--navy-primary);">
+              {{ opp.get_opportunity_type_display }}
+            </span>
+            <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.25rem; margin-top: 0.5rem;">{{ opp.title }}</h3>
+            <p style="font-size: 0.9rem; font-weight: 600; color: #1E3E66;">{{ opp.company }} &bull; 📍 {{ opp.location }}</p>
+          </div>
+        </div>
+
+        <div style="margin: 1rem 0; font-size: 0.88rem; color: #475569; line-height: 1.7; white-space: pre-line;">
+          {{ opp.description }}
+        </div>
+
+        <div style="font-size: 0.8rem; color: #64748B; border-top: 1px solid #E2E8F0; padding-top: 0.75rem;">
+          Posted by: <strong>{{ opp.posted_by.user.get_full_name|default:opp.posted_by.user.username }}</strong>
+          {% if opp.posted_by.graduation_year %}(Class of '{{ opp.posted_by.graduation_year }}){% endif %}
+        </div>
+      </div>
+
+      <div style="margin-top: 1.25rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #E2E8F0; padding-top: 1rem;">
+        <span style="font-size: 0.75rem; color: #94A3B8;">Listed {{ opp.created_at|date:"M d, Y" }}</span>
+        
+        <div style="display: flex; gap: 0.5rem;">
+          <a href="{{ opp.application_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
+            Apply Externally &nearr;
+          </a>
+
+          {% if user.is_superuser or user.profile.role == 'admin' %}
+            <a href="{% url 'manage_career' opp.id 'delete' %}" class="btn btn-danger btn-sm" onclick="return confirm('Remove this job post?')">Delete</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center; color: #64748B; padding: 3rem;">
+      <h3 style="color: var(--navy-primary); font-family: var(--font-serif); margin-bottom: 0.5rem;">No Opportunities Listed</h3>
+      <p>Approved alumni can post job and internship openings to assist Westbridge students.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

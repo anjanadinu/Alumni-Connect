@@ -1,0 +1,168 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Alumni Dashboard - Westbridge College{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+  <!-- Left Sidebar Profile Info -->
+  <aside>
+    <div class="sidebar-profile-card">
+      <div class="profile-avatar-circle">
+        {% if profile.photo %}
+          <img src="{{ profile.photo.url }}" alt="{{ profile.user.get_full_name }}">
+        {% else %}
+          {{ profile.user.first_name|default:profile.user.username|first|upper }}
+        {% endif %}
+      </div>
+      <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.25rem;">
+        {{ profile.user.get_full_name|default:profile.user.username }}
+      </h3>
+      <p style="font-size: 0.85rem; font-weight: 600; color: #1E3E66;">{{ profile.current_job|default:"Alumni Member" }}</p>
+      <p style="font-size: 0.78rem; color: #64748B; margin-bottom: 0.5rem;">{{ profile.company }}</p>
+      
+      <span class="status-badge status-{{ profile.approval_status }}">
+        {{ profile.get_approval_status_display }}
+      </span>
+
+      <div style="text-align: left; margin-top: 1.25rem; font-size: 0.85rem; border-top: 1px solid #E2E8F0; padding-top: 1rem;">
+        <p><strong>Department:</strong> {{ profile.department.name|default:"Not specified" }}</p>
+        <p><strong>Graduation:</strong> Class of {{ profile.graduation_year|default:"N/A" }}</p>
+        <p><strong>Email:</strong> {{ profile.user.email }}</p>
+        {% if profile.skills %}
+          <p style="margin-top: 0.35rem;"><strong>Skills:</strong> {{ profile.skills }}</p>
+        {% endif %}
+      </div>
+
+      <div style="margin-top: 1.25rem;">
+        <a href="{% url 'profile_edit' %}" class="btn btn-outline-dark btn-sm" style="width: 100%;">✏️ Edit Profile</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Dashboard Content -->
+  <section>
+    <div class="section-header" style="margin-bottom: 1.25rem;">
+      <div>
+        <h2>Alumni Dashboard</h2>
+        <p>Manage mentorship requests, submit opportunities, and share your milestones</p>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <a href="{% url 'submit_career' %}" class="btn btn-primary btn-sm">+ Post Job / Internship</a>
+        <a href="{% url 'submit_success_story' %}" class="btn btn-navy btn-sm">+ Share Story</a>
+      </div>
+    </div>
+
+    <!-- Mentorship Requests Received -->
+    <div class="card" style="margin-bottom: 1.75rem;">
+      <h3 class="card-title">Student Mentorship Requests</h3>
+      {% if received_requests %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Department & Course</th>
+                <th>Student Notes</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in received_requests %}
+                <tr>
+                  <td>
+                    <strong>{{ req.student.user.get_full_name|default:req.student.user.username }}</strong><br>
+                    <small style="color: #64748B;">{{ req.student.user.email }}</small>
+                  </td>
+                  <td>{{ req.student.department.name }}<br><small>{{ req.student.course }} ({{ req.student.current_year }})</small></td>
+                  <td style="max-width: 250px;">{{ req.notes|default:"No notes provided." }}</td>
+                  <td>
+                    <span class="status-badge status-{{ req.status }}">
+                      {{ req.get_status_display }}
+                    </span>
+                  </td>
+                  <td>
+                    {% if req.status == 'pending' %}
+                      <div style="display: flex; gap: 0.35rem;">
+                        <a href="{% url 'respond_mentorship' req.id 'accepted' %}" class="btn btn-success btn-sm">Accept</a>
+                        <a href="{% url 'respond_mentorship' req.id 'rejected' %}" class="btn btn-danger btn-sm">Decline</a>
+                      </div>
+                    {% else %}
+                      <small style="color: #64748B;">Responded</small>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: #64748B; font-size: 0.9rem;">You have no mentorship requests at this time.</p>
+      {% endif %}
+    </div>
+
+    <!-- My Career Submissions -->
+    <div class="card" style="margin-bottom: 1.75rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 class="card-title" style="margin-bottom: 0;">My Career Post Submissions</h3>
+        <a href="{% url 'submit_career' %}" class="btn btn-outline-dark btn-sm">+ Post Opportunity</a>
+      </div>
+
+      {% if my_career_posts %}
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Company</th>
+                <th>Status</th>
+                <th>Submitted On</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for post in my_career_posts %}
+                <tr>
+                  <td><strong>{{ post.title }}</strong></td>
+                  <td>{{ post.get_opportunity_type_display }}</td>
+                  <td>{{ post.company }}</td>
+                  <td>
+                    <span class="status-badge status-{{ post.status }}">
+                      {{ post.get_status_display }}
+                    </span>
+                  </td>
+                  <td>{{ post.created_at|date:"M d, Y" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: #64748B; font-size: 0.9rem;">You haven't posted any career opportunities yet. Help students find internships or job openings!</p>
+      {% endif %}
+    </div>
+
+    <!-- My Success Stories -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 class="card-title" style="margin-bottom: 0;">My Submitted Stories</h3>
+        <a href="{% url 'submit_success_story' %}" class="btn btn-outline-dark btn-sm">+ Share Story</a>
+      </div>
+
+      {% if my_stories %}
+        <div class="grid-2">
+          {% for st in my_stories %}
+            <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; background: #FAFBFD;">
+              <h4 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.05rem;">{{ st.title }}</h4>
+              <p style="font-size: 0.8rem; color: #64748B; margin: 0.35rem 0;">Published on {{ st.created_at|date:"M d, Y" }}</p>
+              <p style="font-size: 0.85rem; color: #475569;">{{ st.description|truncatewords:20 }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: #64748B; font-size: 0.9rem;">Share your career milestones and college memories to inspire current students.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

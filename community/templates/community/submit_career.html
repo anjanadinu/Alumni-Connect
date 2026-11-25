@@ -1,0 +1,67 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Post Career Opportunity - Westbridge College{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 1.5rem auto;">
+  <div class="card">
+    <div class="section-header" style="margin-bottom: 1.25rem;">
+      <div>
+        <h2>Post Career Opportunity</h2>
+        <p>Share a job or internship with Westbridge College students & alumni</p>
+      </div>
+    </div>
+
+    <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.85rem; color: #1E40AF;">
+      ℹ️ <strong>Review Notice:</strong> Submissions are reviewed by an administrator before appearing on the public opportunity board.
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.opportunity_type.id_for_label }}">Opportunity Type *</label>
+          {{ form.opportunity_type }}
+          {% if form.opportunity_type.errors %}<div class="form-errors">{{ form.opportunity_type.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.location.id_for_label }}">Location *</label>
+          {{ form.location }}
+          {% if form.location.errors %}<div class="form-errors">{{ form.location.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}">Job / Internship Title *</label>
+        {{ form.title }}
+        {% if form.title.errors %}<div class="form-errors">{{ form.title.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.company.id_for_label }}">Hiring Organization / Company *</label>
+        {{ form.company }}
+        {% if form.company.errors %}<div class="form-errors">{{ form.company.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">Role Description, Responsibilities & Skills *</label>
+        {{ form.description }}
+        {% if form.description.errors %}<div class="form-errors">{{ form.description.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.application_link.id_for_label }}">External Application URL *</label>
+        {{ form.application_link }}
+        <span class="form-text">Direct URL where students can apply (e.g. Careers page or LinkedIn job posting)</span>
+        {% if form.application_link.errors %}<div class="form-errors">{{ form.application_link.errors }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+        Submit Opportunity for Review &rarr;
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

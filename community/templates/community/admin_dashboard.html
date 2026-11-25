@@ -1,0 +1,138 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Administrator Dashboard - Westbridge College{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h2>Administrator Dashboard</h2>
+    <p>System overview, approvals, content moderation and institutional management</p>
+  </div>
+  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+    <a href="{% url 'admin_user_management' %}" class="btn btn-primary btn-sm">👥 Manage Registrations</a>
+    <a href="{% url 'admin_department_management' %}" class="btn btn-navy btn-sm">🏛️ Departments</a>
+    <a href="{% url 'admin_event_create' %}" class="btn btn-outline-dark btn-sm">📅 New Event</a>
+    <a href="{% url 'admin_mentorship_monitoring' %}" class="btn btn-outline-dark btn-sm">🤝 Mentorship Log</a>
+  </div>
+</div>
+
+<!-- Stat Counters Overview -->
+<div class="grid-4" style="margin-bottom: 2rem;">
+  <div class="stat-box">
+    <div class="stat-icon">🎓</div>
+    <div>
+      <div class="stat-number">{{ total_students }}</div>
+      <div class="stat-label">Enrolled Students</div>
+    </div>
+  </div>
+
+  <div class="stat-box">
+    <div class="stat-icon">👔</div>
+    <div>
+      <div class="stat-number">{{ total_alumni }}</div>
+      <div class="stat-label">Verified Alumni</div>
+    </div>
+  </div>
+
+  <div class="stat-box" style="border-left: 4px solid var(--warning-color);">
+    <div class="stat-icon" style="color: var(--warning-color);">⏳</div>
+    <div>
+      <div class="stat-number">{{ pending_users }}</div>
+      <div class="stat-label">Pending Users</div>
+    </div>
+  </div>
+
+  <div class="stat-box" style="border-left: 4px solid var(--gold-accent);">
+    <div class="stat-icon" style="color: var(--gold-accent);">💼</div>
+    <div>
+      <div class="stat-number">{{ pending_careers }}</div>
+      <div class="stat-label">Pending Career Posts</div>
+    </div>
+  </div>
+</div>
+
+<!-- Pending Approvals Quick Action Tables -->
+<div class="grid-2" style="margin-bottom: 2rem;">
+  <!-- Pending Registrations -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 class="card-title" style="margin-bottom: 0;">Pending User Registrations</h3>
+      <a href="{% url 'admin_user_management' %}" class="btn btn-outline-dark btn-sm">View All</a>
+    </div>
+
+    {% if recent_pending_users %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name & Role</th>
+              <th>Department</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in recent_pending_users %}
+              <tr>
+                <td>
+                  <strong>{{ u.user.get_full_name|default:u.user.username }}</strong><br>
+                  <small style="color: #64748B;">{{ u.get_role_display }} &bull; {{ u.user.email }}</small>
+                </td>
+                <td>{{ u.department.name|default:"N/A" }}</td>
+                <td>
+                  <div style="display: flex; gap: 0.25rem;">
+                    <a href="{% url 'admin_user_action' u.id 'approve' %}" class="btn btn-success btn-sm">Approve</a>
+                    <a href="{% url 'admin_user_action' u.id 'reject' %}" class="btn btn-danger btn-sm">Reject</a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: #64748B; font-size: 0.88rem; padding: 1rem 0;">No user registrations awaiting approval.</p>
+    {% endif %}
+  </div>
+
+  <!-- Pending Career Posts -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 class="card-title" style="margin-bottom: 0;">Pending Career Opportunities</h3>
+      <span style="font-size: 0.8rem; color: #64748B;">Requires review</span>
+    </div>
+
+    {% if recent_pending_careers %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title & Company</th>
+              <th>Posted By</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in recent_pending_careers %}
+              <tr>
+                <td>
+                  <strong>{{ c.title }}</strong><br>
+                  <small style="color: #64748B;">{{ c.company }} ({{ c.get_opportunity_type_display }})</small>
+                </td>
+                <td>{{ c.posted_by.user.get_full_name|default:c.posted_by.user.username }}</td>
+                <td>
+                  <div style="display: flex; gap: 0.25rem;">
+                    <a href="{% url 'manage_career' c.id 'approve' %}" class="btn btn-success btn-sm">Publish</a>
+                    <a href="{% url 'manage_career' c.id 'reject' %}" class="btn btn-danger btn-sm">Reject</a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: #64748B; font-size: 0.88rem; padding: 1rem 0;">No pending career opportunities.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Login - Alumni Connect Westbridge College{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 2rem auto;">
+  <div class="card">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <div class="brand-crest" style="margin: 0 auto 0.75rem; width: 50px; height: 50px; font-size: 1.5rem;">W</div>
+      <h2 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.6rem;">Member Login</h2>
+      <p style="color: #64748B; font-size: 0.88rem;">Access the Westbridge College Community Portal</p>
+    </div>
+
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="identifier">Email Address or Username</label>
+        <input type="text" name="identifier" id="identifier" class="form-control" required placeholder="name@example.com or username">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" class="form-control" required placeholder="••••••••">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+        Sign In &rarr;
+      </button>
+    </form>
+
+    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #E2E8F0; text-align: center;">
+      <p style="font-size: 0.88rem; color: #64748B; margin-bottom: 0.75rem;">Don't have an account yet?</p>
+      <div style="display: flex; gap: 0.75rem; justify-content: center;">
+        <a href="{% url 'register_student' %}" class="btn btn-outline-dark btn-sm">Student Registration</a>
+        <a href="{% url 'register_alumni' %}" class="btn btn-outline-dark btn-sm">Alumni Registration</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

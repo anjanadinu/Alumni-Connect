@@ -1,0 +1,64 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Create Event - Administrator Portal{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 1.5rem auto;">
+  <div class="card">
+    <div class="section-header" style="margin-bottom: 1.25rem;">
+      <div>
+        <h2>Create College Event</h2>
+        <p>Schedule an upcoming campus or virtual event for students and alumni</p>
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}">Event Title *</label>
+        {{ form.title }}
+        {% if form.title.errors %}<div class="form-errors">{{ form.title.errors }}</div>{% endif %}
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.event_date.id_for_label }}">Event Date *</label>
+          {{ form.event_date }}
+          {% if form.event_date.errors %}<div class="form-errors">{{ form.event_date.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.event_time.id_for_label }}">Event Time *</label>
+          {{ form.event_time }}
+          {% if form.event_time.errors %}<div class="form-errors">{{ form.event_time.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.venue.id_for_label }}">Venue *</label>
+          {{ form.venue }}
+          {% if form.venue.errors %}<div class="form-errors">{{ form.venue.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.capacity.id_for_label }}">Capacity (Max Registrations) *</label>
+          {{ form.capacity }}
+          {% if form.capacity.errors %}<div class="form-errors">{{ form.capacity.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">Event Description</label>
+        {{ form.description }}
+        {% if form.description.errors %}<div class="form-errors">{{ form.description.errors }}</div>{% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+        Publish Event &rarr;
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

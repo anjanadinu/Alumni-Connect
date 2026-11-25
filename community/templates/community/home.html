@@ -1,0 +1,145 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Alumni Connect - Westbridge College | Where Every Journey Stays Connected{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-tag">Official Community Platform</span>
+    <h1 class="hero-title">Where Every Journey Stays Connected.</h1>
+    <p class="hero-subtitle">Connecting Westbridge College students and alumni worldwide.</p>
+    <p class="hero-text">
+      Discover experienced mentors in your field, explore verified job & internship postings, attend campus alumni events, and be inspired by our graduates' remarkable achievements.
+    </p>
+    <div class="hero-actions">
+      {% if not user.is_authenticated %}
+        <a href="{% url 'login' %}" class="btn btn-primary">Login to Portal</a>
+        <a href="{% url 'register_student' %}" class="btn btn-outline">Student Register</a>
+        <a href="{% url 'register_alumni' %}" class="btn btn-outline">Alumni Register</a>
+      {% else %}
+        <a href="{% url 'dashboard_redirect' %}" class="btn btn-primary">Go to Dashboard &rarr;</a>
+        <a href="{% url 'alumni_directory' %}" class="btn btn-outline">Explore Directory</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- About Alumni Connect Brief -->
+<section style="margin-bottom: 3rem;">
+  <div class="card" style="border-left: 4px solid var(--navy-primary); background: #ffffff;">
+    <h2 class="card-title">About Alumni Connect</h2>
+    <p style="color: #475569; line-height: 1.8;">
+      Alumni Connect is an exclusive, private community platform designed specifically for Westbridge College. Our mission is to bridge academic learning with real-world industry experience. We empower students to seek targeted guidance from accomplished alumni, enable graduates to give back through mentorship and career opportunities, and provide administrators with a robust system to foster lifelong collegiate relationships.
+    </p>
+  </div>
+</section>
+
+<!-- Key Features -->
+<section style="margin-bottom: 3.5rem;">
+  <div class="section-header">
+    <div>
+      <h2>Platform Pillars</h2>
+      <p>Built exclusively for the Westbridge College community</p>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card">
+      <div style="font-size: 2rem; margin-bottom: 0.75rem;">🤝</div>
+      <h3 style="font-size: 1.1rem; color: var(--navy-primary); margin-bottom: 0.5rem; font-family: var(--font-serif);">1-on-1 Mentorship</h3>
+      <p style="font-size: 0.88rem; color: #64748B;">Directly connect with alumni working in your dream companies. Send requests and receive personalized career advice.</p>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 2rem; margin-bottom: 0.75rem;">🔍</div>
+      <h3 style="font-size: 1.1rem; color: var(--navy-primary); margin-bottom: 0.5rem; font-family: var(--font-serif);">Private Directory</h3>
+      <p style="font-size: 0.88rem; color: #64748B;">Explore verified profiles filtered by graduation year, department, and current profession using real-time search.</p>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 2rem; margin-bottom: 0.75rem;">💼</div>
+      <h3 style="font-size: 1.1rem; color: var(--navy-primary); margin-bottom: 0.5rem; font-family: var(--font-serif);">Career Hub</h3>
+      <p style="font-size: 0.88rem; color: #64748B;">Access verified internships and full-time jobs posted directly by alumni hiring for their respective organizations.</p>
+    </div>
+
+    <div class="card">
+      <div style="font-size: 2rem; margin-bottom: 0.75rem;">📅</div>
+      <h3 style="font-size: 1.1rem; color: var(--navy-primary); margin-bottom: 0.5rem; font-family: var(--font-serif);">Campus Events</h3>
+      <p style="font-size: 0.88rem; color: #64748B;">Participate in annual reunions, industry panels, and networking sessions with seamless one-click registration.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Upcoming Events Preview -->
+<section style="margin-bottom: 3.5rem;">
+  <div class="section-header">
+    <div>
+      <h2>Upcoming College Events</h2>
+      <p>Connect with peers and distinguished alumni in upcoming gatherings</p>
+    </div>
+    <a href="{% url 'events_public' %}" class="btn btn-outline-dark btn-sm">View All Events &rarr;</a>
+  </div>
+
+  <div class="grid-3">
+    {% for ev in upcoming_events %}
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="background: rgba(20, 45, 75, 0.06); padding: 0.35rem 0.75rem; border-radius: 4px; display: inline-block; font-size: 0.78rem; font-weight: 600; color: var(--navy-primary); margin-bottom: 0.75rem;">
+            📅 {{ ev.event_date|date:"F d, Y" }} at {{ ev.event_time|time:"g:i A" }}
+          </div>
+          <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.2rem; margin-bottom: 0.5rem;">{{ ev.title }}</h3>
+          <p style="font-size: 0.85rem; color: #475569; margin-bottom: 0.5rem;"><strong>Venue:</strong> {{ ev.venue }}</p>
+          <p style="font-size: 0.85rem; color: #64748B;">{{ ev.description|truncatewords:20 }}</p>
+        </div>
+        <div style="margin-top: 1rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.78rem; color: #64748B;">Registered: {{ ev.registered_count }}/{{ ev.capacity }}</span>
+          <a href="{% url 'event_detail' ev.id %}" class="btn btn-navy btn-sm">Details &rarr;</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card" style="grid-column: 1 / -1; text-align: center; color: #64748B;">
+        No scheduled events at this moment. Check back soon!
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Success Stories Preview -->
+<section style="margin-bottom: 3.5rem;">
+  <div class="section-header">
+    <div>
+      <h2>Alumni Success Stories</h2>
+      <p>Inspiring journeys and milestones from Westbridge graduates</p>
+    </div>
+    <a href="{% url 'success_stories_public' %}" class="btn btn-outline-dark btn-sm">Read All Stories &rarr;</a>
+  </div>
+
+  <div class="grid-3">
+    {% for story in recent_stories %}
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          {% if story.photo %}
+            <div style="height: 160px; overflow: hidden; border-radius: 6px; margin-bottom: 0.75rem;">
+              <img src="{{ story.photo.url }}" alt="{{ story.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+          {% endif %}
+          <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.15rem; margin-bottom: 0.4rem;">{{ story.title }}</h3>
+          <p style="font-size: 0.82rem; color: var(--gold-dark); font-weight: 600; margin-bottom: 0.5rem;">
+            By {{ story.submitted_by.user.get_full_name|default:story.submitted_by.user.username }} 
+            {% if story.submitted_by.graduation_year %}(Class of '{{ story.submitted_by.graduation_year }}){% endif %}
+          </p>
+          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">{{ story.description|truncatewords:25 }}</p>
+        </div>
+        <div style="margin-top: 1rem; font-size: 0.75rem; color: #94A3B8;">
+          Published on {{ story.created_at|date:"M d, Y" }}
+        </div>
+      </div>
+    {% empty %}
+      <div class="card" style="grid-column: 1 / -1; text-align: center; color: #64748B;">
+        No stories published yet. Approved alumni can share their journeys from their dashboard.
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

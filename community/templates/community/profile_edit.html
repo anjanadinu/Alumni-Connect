@@ -1,0 +1,96 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Edit Profile - Westbridge College{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 1.5rem auto;">
+  <div class="card">
+    <div class="section-header" style="margin-bottom: 1.25rem;">
+      <div>
+        <h2>Edit Profile</h2>
+        <p>Update your personal and professional profile details</p>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.first_name.id_for_label }}">First Name *</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="form-errors">{{ form.first_name.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="form-errors">{{ form.last_name.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.department.id_for_label }}">Department</label>
+        {{ form.department }}
+        {% if form.department.errors %}<div class="form-errors">{{ form.department.errors }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.course.id_for_label }}">Course / Degree</label>
+        {{ form.course }}
+        {% if form.course.errors %}<div class="form-errors">{{ form.course.errors }}</div>{% endif %}
+      </div>
+
+      {% if profile.role == 'student' %}
+        <div class="form-group">
+          <label for="{{ form.current_year.id_for_label }}">Current Year of Study</label>
+          {{ form.current_year }}
+        </div>
+      {% endif %}
+
+      {% if profile.role == 'alumni' %}
+        <div class="form-group">
+          <label for="{{ form.graduation_year.id_for_label }}">Graduation Year</label>
+          {{ form.graduation_year }}
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="{{ form.current_job.id_for_label }}">Current Job Title</label>
+            {{ form.current_job }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.company.id_for_label }}">Company / Organization</label>
+            {{ form.company }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.experience.id_for_label }}">Professional Experience</label>
+          {{ form.experience }}
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="{{ form.skills.id_for_label }}">Skills</label>
+            {{ form.skills }}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.interests.id_for_label }}">Interests</label>
+            {{ form.interests }}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.photo.id_for_label }}">Change Profile Photo</label>
+        {{ form.photo }}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+        Save Changes &rarr;
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

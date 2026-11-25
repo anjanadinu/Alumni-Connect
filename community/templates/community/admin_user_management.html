@@ -1,0 +1,109 @@
+{% extends 'community/base.html' %}
+
+{% block title %}User Management - Westbridge College{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h2>User Registration Management</h2>
+    <p>Review, verify, and moderate Student and Alumni accounts</p>
+  </div>
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-dark btn-sm">&larr; Back to Dashboard</a>
+</div>
+
+<!-- Pending Users Section -->
+<div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--warning-color);">
+  <h3 class="card-title">Pending Verification ({{ pending_profiles.count }})</h3>
+  {% if pending_profiles %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>User Details</th>
+            <th>Role</th>
+            <th>Academic Details</th>
+            <th>Registration Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in pending_profiles %}
+            <tr>
+              <td>
+                <strong>{{ p.user.get_full_name|default:p.user.username }}</strong><br>
+                <small style="color: #64748B;">{{ p.user.email }}</small>
+              </td>
+              <td>
+                <span style="font-weight: 600; text-transform: uppercase; font-size: 0.75rem; background: rgba(20,45,75,0.08); padding: 2px 6px; border-radius: 4px;">
+                  {{ p.get_role_display }}
+                </span>
+              </td>
+              <td>
+                <strong>{{ p.department.name|default:"No Department" }}</strong><br>
+                {% if p.role == 'student' %}
+                  <small>ID: {{ p.student_id }} &bull; {{ p.course }} ({{ p.current_year }})</small>
+                {% else %}
+                  <small>Class of {{ p.graduation_year }} &bull; {{ p.current_job }} at {{ p.company }}</small>
+                {% endif %}
+              </td>
+              <td>{{ p.created_at|date:"M d, Y" }}</td>
+              <td>
+                <div style="display: flex; gap: 0.35rem;">
+                  <a href="{% url 'admin_user_action' p.id 'approve' %}" class="btn btn-success btn-sm">Approve</a>
+                  <a href="{% url 'admin_user_action' p.id 'reject' %}" class="btn btn-danger btn-sm">Reject</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: #64748B; font-size: 0.9rem;">No accounts currently pending approval.</p>
+  {% endif %}
+</div>
+
+<!-- Approved Users Section -->
+<div class="card" style="margin-bottom: 2rem;">
+  <h3 class="card-title">Approved Members ({{ approved_profiles.count }})</h3>
+  {% if approved_profiles %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Department</th>
+            <th>Specifics</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in approved_profiles %}
+            <tr>
+              <td>
+                <strong>{{ p.user.get_full_name|default:p.user.username }}</strong><br>
+                <small style="color: #64748B;">{{ p.user.email }}</small>
+              </td>
+              <td>{{ p.get_role_display }}</td>
+              <td>{{ p.department.name|default:"N/A" }}</td>
+              <td>
+                {% if p.role == 'student' %}
+                  {{ p.course }} ({{ p.current_year }})
+                {% else %}
+                  {{ p.current_job }} @ {{ p.company }} ('{{ p.graduation_year }})
+                {% endif %}
+              </td>
+              <td>
+                <a href="{% url 'admin_user_action' p.id 'reject' %}" class="btn btn-outline-dark btn-sm" onclick="return confirm('Suspend/Revoke approval for this user?')">Revoke</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: #64748B; font-size: 0.9rem;">No approved users found.</p>
+  {% endif %}
+</div>
+{% endblock %}

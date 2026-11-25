@@ -1,0 +1,58 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Mentorship Monitoring - Administrator Portal{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h2>Mentorship Monitoring</h2>
+    <p>Audit and overview of student mentorship connections and interactions</p>
+  </div>
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-dark btn-sm">&larr; Back to Dashboard</a>
+</div>
+
+<div class="card">
+  <p style="font-size: 0.88rem; color: #64748B; margin-bottom: 1.25rem;">
+    <em>Notice: Alumni Connect gives students and alumni direct agency. Administrators monitor requests to ensure community safety and resolve reported concerns.</em>
+  </p>
+
+  {% if mentorship_requests %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Requested Alumni Mentor</th>
+            <th>Student's Goal / Notes</th>
+            <th>Date Requested</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in mentorship_requests %}
+            <tr>
+              <td>
+                <strong>{{ req.student.user.get_full_name|default:req.student.user.username }}</strong><br>
+                <small style="color: #64748B;">{{ req.student.department.name }} ({{ req.student.user.email }})</small>
+              </td>
+              <td>
+                <strong>{{ req.alumni.user.get_full_name|default:req.alumni.user.username }}</strong><br>
+                <small style="color: #64748B;">{{ req.alumni.current_job }} @ {{ req.alumni.company }}</small>
+              </td>
+              <td style="max-width: 250px;">{{ req.notes|default:"No custom note." }}</td>
+              <td>{{ req.created_at|date:"M d, Y" }}</td>
+              <td>
+                <span class="status-badge status-{{ req.status }}">
+                  {{ req.get_status_display }}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: #64748B; font-size: 0.9rem;">No mentorship requests recorded in the system.</p>
+  {% endif %}
+</div>
+{% endblock %}

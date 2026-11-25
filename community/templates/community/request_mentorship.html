@@ -1,0 +1,41 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Request Mentorship - Westbridge College{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 1.5rem auto;">
+  <div class="card">
+    <div class="section-header" style="margin-bottom: 1.25rem;">
+      <div>
+        <h2>Request Mentorship</h2>
+        <p>Connect with a Westbridge alumnus for career advice</p>
+      </div>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+      <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--navy-primary); color: var(--gold-accent); display: flex; align-items: center; justify-content: center; font-weight: 700;">
+        {{ alumni.user.first_name|default:alumni.user.username|first|upper }}
+      </div>
+      <div>
+        <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.15rem;">
+          {{ alumni.user.get_full_name|default:alumni.user.username }}
+        </h3>
+        <p style="font-size: 0.85rem; color: #1E3E66; font-weight: 600;">{{ alumni.current_job }} at {{ alumni.company }}</p>
+        <p style="font-size: 0.78rem; color: #64748B;">{{ alumni.department.name }} &bull; Class of {{ alumni.graduation_year }}</p>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="notes">Brief Note / What guidance are you seeking?</label>
+        <textarea name="notes" id="notes" class="form-control" rows="4" placeholder="Hello! I am a student in Computer Science interested in software engineering pathways. I would love to ask you a couple of questions about industry practices..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        Send Mentorship Request &rarr;
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

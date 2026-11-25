@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Alumni Connect - Westbridge College{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="{% url 'home' %}" class="brand-wrapper">
+        <div class="brand-crest">W</div>
+        <div class="brand-text">
+          <h1>ALUMNI CONNECT</h1>
+          <p>Westbridge College</p>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'events_public' %}">Events</a></li>
+          <li><a href="{% url 'success_stories_public' %}">Success Stories</a></li>
+          <li><a href="{% url 'contact' %}">Contact Us</a></li>
+
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'alumni_directory' %}">Directory</a></li>
+            <li><a href="{% url 'career_opportunities' %}">Careers</a></li>
+            <li><a href="{% url 'dashboard_redirect' %}" class="nav-badge">Dashboard</a></li>
+
+            <!-- Simple Notification Bell -->
+            <li class="notif-bell-wrapper">
+              <button class="bell-btn" id="notif-bell-toggle" aria-label="Notifications">
+                🔔
+                {% if user.profile and user.profile.notifications.all %}
+                  {% with unread_cnt=user.profile.notifications.filter.count %}
+                    <!-- Render dynamic unread badge if available -->
+                  {% endwith %}
+                {% endif %}
+              </button>
+              <div class="notif-dropdown" id="notif-dropdown-menu">
+                <div class="notif-header">
+                  <strong>Notifications</strong>
+                  <a href="{% url 'mark_all_notifications_read' %}" style="color: #D5AD61; font-size: 0.75rem;">Mark all read</a>
+                </div>
+                <div style="max-height: 250px; overflow-y: auto;">
+                  {% if user.profile %}
+                    {% for n in user.profile.notifications.all|slice:":6" %}
+                      <a href="{% url 'mark_notification_read' n.id %}" class="notif-item {% if not n.is_read %}unread{% endif %}">
+                        <div>{{ n.message }}</div>
+                        <div class="notif-time">{{ n.created_at|timesince }} ago</div>
+                      </a>
+                    {% empty %}
+                      <div style="padding: 1rem; text-align: center; color: #64748B; font-size: 0.85rem;">No notifications.</div>
+                    {% endfor %}
+                  {% else %}
+                    <div style="padding: 1rem; text-align: center; color: #64748B; font-size: 0.85rem;">No notifications.</div>
+                  {% endif %}
+                </div>
+              </div>
+            </li>
+
+            <li><a href="{% url 'logout' %}" style="color: #F87171;">Logout</a></li>
+          {% else %}
+            <li><a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login / Register</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  <main class="main-wrapper">
+    {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer; font-weight:bold;">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h3>ALUMNI CONNECT</h3>
+        <p><strong>Where Every Journey Stays Connected</strong></p>
+        <p style="margin-top: 0.5rem;">The official community platform for Westbridge College students, alumni, faculty and administrators.</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <p><a href="{% url 'about' %}">About Westbridge College</a></p>
+        <p><a href="{% url 'events_public' %}">College Events</a></p>
+        <p><a href="{% url 'success_stories_public' %}">Alumni Spotlights</a></p>
+        <p><a href="{% url 'contact' %}">Campus Contact Information</a></p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Campus Contact</h3>
+        <p>Westbridge College Main Campus</p>
+        <p>100 Academic Way, College Hill</p>
+        <p>Email: alumni@westbridge.edu.fictional</p>
+        <p>Phone: +1 (555) 019-2834</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Westbridge College Alumni Connect. All Rights Reserved.</span>
+      <span>DBMS & Full Stack Web Development Academic Project</span>
+    </div>
+  </footer>
+
+  <script>
+    // Notification dropdown toggle
+    const bellBtn = document.getElementById('notif-bell-toggle');
+    const notifMenu = document.getElementById('notif-dropdown-menu');
+    if (bellBtn && notifMenu) {
+      bellBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        notifMenu.classList.toggle('show');
+      });
+      document.addEventListener('click', () => {
+        notifMenu.classList.remove('show');
+      });
+    }
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
