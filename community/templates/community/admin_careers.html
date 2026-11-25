@@ -1,0 +1,105 @@
+{% extends 'community/base.html' %}
+
+{% block title %}Career Opportunities Management - Administrator Portal{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h2>Career Opportunity Management</h2>
+    <p>Review alumni job and internship submissions, approve for publication, or remove outdated listings</p>
+  </div>
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-dark btn-sm">&larr; Back to Dashboard</a>
+</div>
+
+<!-- Pending Review Queue -->
+<div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--gold-accent);">
+  <h3 class="card-title">Pending Submissions Awaiting Approval ({{ pending_careers.count }})</h3>
+  {% if pending_careers %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Role Title & Type</th>
+            <th>Company & Location</th>
+            <th>Posted By</th>
+            <th>Submission Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in pending_careers %}
+            <tr>
+              <td>
+                <strong>{{ c.title }}</strong><br>
+                <span style="font-size: 0.75rem; background: rgba(20,45,75,0.08); padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                  {{ c.get_opportunity_type_display }}
+                </span>
+              </td>
+              <td>
+                <strong>{{ c.company }}</strong><br>
+                <small style="color: #64748B;">📍 {{ c.location }}</small>
+              </td>
+              <td>
+                {{ c.posted_by.user.get_full_name|default:c.posted_by.user.username }}<br>
+                <small style="color: #64748B;">{{ c.posted_by.user.email }}</small>
+              </td>
+              <td>{{ c.created_at|date:"M d, Y" }}</td>
+              <td>
+                <div style="display: flex; gap: 0.35rem;">
+                  <a href="{% url 'manage_career' c.id 'approve' %}" class="btn btn-success btn-sm">Approve & Publish</a>
+                  <a href="{% url 'manage_career' c.id 'reject' %}" class="btn btn-danger btn-sm">Reject</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: #64748B; font-size: 0.9rem; padding: 0.5rem 0;">No career posts currently awaiting administrator review.</p>
+  {% endif %}
+</div>
+
+<!-- Approved & Active Postings -->
+<div class="card" style="margin-bottom: 2rem;">
+  <h3 class="card-title">Published Opportunities ({{ approved_careers.count }})</h3>
+  {% if approved_careers %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Role Title</th>
+            <th>Company & Location</th>
+            <th>Posted By</th>
+            <th>Published Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in approved_careers %}
+            <tr>
+              <td>
+                <strong>{{ c.title }}</strong><br>
+                <span style="font-size: 0.75rem; background: #ECFDF5; color: #065F46; padding: 2px 6px; border-radius: 4px; font-weight: 600;">
+                  {{ c.get_opportunity_type_display }}
+                </span>
+              </td>
+              <td>{{ c.company }} &bull; {{ c.location }}</td>
+              <td>{{ c.posted_by.user.get_full_name|default:c.posted_by.user.username }}</td>
+              <td>{{ c.created_at|date:"M d, Y" }}</td>
+              <td>
+                <div style="display: flex; gap: 0.35rem;">
+                  <a href="{{ c.application_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm">View Link</a>
+                  <a href="{% url 'manage_career' c.id 'delete' %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this opportunity?')">Remove</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: #64748B; font-size: 0.9rem;">No published career opportunities found.</p>
+  {% endif %}
+</div>
+{% endblock %}

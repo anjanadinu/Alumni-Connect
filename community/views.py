@@ -646,6 +646,19 @@ def submit_career_view(request):
     return render(request, 'community/submit_career.html', {'form': form})
 
 @require_admin
+def admin_career_management_view(request):
+    """Admin page to view and moderate all alumni career opportunities."""
+    pending_careers = CareerOpportunity.objects.filter(status='pending').select_related('posted_by__user')
+    approved_careers = CareerOpportunity.objects.filter(status='approved').select_related('posted_by__user')
+    rejected_careers = CareerOpportunity.objects.filter(status='rejected').select_related('posted_by__user')
+
+    return render(request, 'community/admin_careers.html', {
+        'pending_careers': pending_careers,
+        'approved_careers': approved_careers,
+        'rejected_careers': rejected_careers,
+    })
+
+@require_admin
 def manage_career_view(request, career_id, action):
     """Admin approves, rejects, or removes a career post."""
     post = get_object_or_404(CareerOpportunity, id=career_id)

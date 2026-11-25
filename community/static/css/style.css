@@ -181,14 +181,14 @@ a:hover {
   position: absolute;
   right: 0;
   top: 100%;
-  width: 320px;
-  background: #ffffff;
+  width: 340px;
+  background: #ffffff !important;
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
   border: 1px solid var(--border-color);
   z-index: 1050;
   overflow: hidden;
-  color: var(--text-dark);
+  color: #1F2937 !important;
 }
 
 .notif-dropdown.show {
@@ -197,36 +197,51 @@ a:hover {
 
 .notif-header {
   background: var(--navy-primary);
-  color: #fff;
-  padding: 0.6rem 0.9rem;
-  font-size: 0.85rem;
+  color: #ffffff !important;
+  padding: 0.75rem 1rem;
+  font-size: 0.88rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-bottom: 2px solid var(--gold-accent);
 }
 
 .notif-item {
-  padding: 0.75rem 0.9rem;
-  border-bottom: 1px solid var(--border-color);
-  font-size: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #E2E8F0;
+  font-size: 0.88rem;
   display: block;
-  color: var(--text-dark);
-  transition: background 0.2s;
+  color: #1E293B !important;
+  text-decoration: none;
+  background-color: #FFFFFF;
+  transition: background 0.2s ease;
+}
+
+.notif-item div {
+  color: #0F172A !important;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .notif-item:hover {
-  background-color: #F8FAFC;
+  background-color: #F1F5F9 !important;
+  color: #0F172A !important;
 }
 
 .notif-item.unread {
-  background-color: #EFF6FF;
-  border-left: 3px solid var(--navy-secondary);
+  background-color: #EFF6FF !important;
+  border-left: 4px solid var(--navy-secondary);
+}
+
+.notif-item.unread div {
+  color: #1E3A8A !important;
+  font-weight: 600;
 }
 
 .notif-time {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  margin-top: 3px;
+  font-size: 0.75rem !important;
+  color: #64748B !important;
+  margin-top: 4px;
 }
 
 /* ----------------- Layout Containers ----------------- */

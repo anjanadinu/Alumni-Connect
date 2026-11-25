@@ -51,6 +51,7 @@ urlpatterns = [
     # Admin Management
     path('admin/users/', views.admin_user_management_view, name='admin_user_management'),
     path('admin/users/<int:profile_id>/<str:action>/', views.admin_user_action_view, name='admin_user_action'),
+    path('admin/careers/', views.admin_career_management_view, name='admin_career_management'),
     path('admin/departments/', views.admin_department_management_view, name='admin_department_management'),
     path('admin/departments/delete/<int:dept_id>/', views.admin_department_delete_view, name='admin_department_delete'),
     path('admin/mentorship/', views.admin_mentorship_monitoring_view, name='admin_mentorship_monitoring'),

@@ -110,8 +110,12 @@ class AlumniConnectWorkflowsTest(TestCase):
         career = CareerOpportunity.objects.get(title='Junior Python Developer')
         self.assertEqual(career.status, 'pending')
 
-        # Admin approves
+        # Admin views career management
         self.client.login(username='admin_test', password='pass123')
+        admin_careers_resp = self.client.get('/admin/careers/')
+        self.assertEqual(admin_careers_resp.status_code, 200)
+
+        # Admin approves
         self.client.get(f'/careers/manage/{career.id}/approve/')
         career.refresh_from_db()
         self.assertEqual(career.status, 'approved')

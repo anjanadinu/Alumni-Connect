@@ -10,6 +10,7 @@
   </div>
   <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
     <a href="{% url 'admin_user_management' %}" class="btn btn-primary btn-sm">👥 Manage Registrations</a>
+    <a href="{% url 'admin_career_management' %}" class="btn btn-outline-dark btn-sm">💼 Career Posts</a>
     <a href="{% url 'admin_department_management' %}" class="btn btn-navy btn-sm">🏛️ Departments</a>
     <a href="{% url 'admin_event_create' %}" class="btn btn-outline-dark btn-sm">📅 New Event</a>
     <a href="{% url 'admin_mentorship_monitoring' %}" class="btn btn-outline-dark btn-sm">🤝 Mentorship Log</a>
@@ -98,7 +99,7 @@
   <div class="card">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
       <h3 class="card-title" style="margin-bottom: 0;">Pending Career Opportunities</h3>
-      <span style="font-size: 0.8rem; color: #64748B;">Requires review</span>
+      <a href="{% url 'admin_career_management' %}" class="btn btn-outline-dark btn-sm">View All</a>
     </div>
 
     {% if recent_pending_careers %}
