@@ -42,19 +42,19 @@ The database satisfies all DBMS academic criteria with 8 dedicated application t
 
 ---
 
-## 3. Demo Accounts & Credentials (Fictional Sample Data)
-All demo accounts come pre-seeded with realistic data:
+## 3. Demo Accounts & Credentials (Indian College Context)
+All demo accounts come pre-seeded with realistic Indian campus data:
 
-| Role | Username | Password | Email | Notes |
+| Role | Username | Password | Email | Details |
 |---|---|---|---|---|
-| **Administrator** | `admin` | `admin123` | `admin@westbridge.edu` | Full control over approvals, departments, events & posts. |
-| **Alumni (Cloud)** | `eleanor_vance` | `alumni123` | `eleanor.vance@example.com` | Lead Cloud Architect at AWS (Class of 2020). |
-| **Alumni (Fintech)** | `marcus_chen` | `alumni123` | `marcus.chen@example.com` | Product Strategy Director at Finovate (Class of 2018). |
-| **Alumni (Robotics)** | `sophia_alvarez` | `alumni123` | `sophia.alvarez@example.com` | Robotics Engineer at Tesla Automation (Class of 2021). |
-| **Alumni (Bio)** | `david_kim` | `alumni123` | `david.kim@example.com` | Bioinformatics Scientist (Class of 2019). |
-| **Student (Approved)** | `aarav_sharma` | `student123` | `aarav.sharma@westbridge.edu` | 3rd Year B.Tech Computer Science (ID: WB2023CS01). |
-| **Student (Approved)** | `chloe_taylor` | `student123` | `chloe.taylor@westbridge.edu` | 2nd Year BBA (ID: WB2024BA45). |
-| **Student (Pending)** | `liam_wright` | `student123` | `liam.wright@westbridge.edu` | 1st Year Robotics (Pending Admin Approval queue). |
+| **Administrator** | `admin` | `admin123` | `admin@westbridge.edu.in` | **Dr. Rajesh Nambiar** (Dean of Alumni Relations & Student Affairs) |
+| **Alumni (Microsoft)** | `ananya_iyer` | `alumni123` | `ananya.iyer@example.com` | **Ananya Iyer** - Senior Cloud Architect at Microsoft India, Bengaluru (Class of 2020) |
+| **Alumni (Paytm)** | `rohit_verma` | `alumni123` | `rohit.verma@example.com` | **Rohit Verma** - AVP Product & Strategy at Paytm / One97, Mumbai (Class of 2018) |
+| **Alumni (Tata Elxsi)** | `priya_nair` | `alumni123` | `priya.nair@example.com` | **Priya Nair** - Embedded Systems Engineer at Tata Elxsi, Trivandrum (Class of 2021) |
+| **Alumni (Biocon)** | `vikram_kulkarni` | `alumni123` | `vikram.kulkarni@example.com` | **Vikram Kulkarni** - Research Scientist at Biocon Biologics, Bengaluru (Class of 2019) |
+| **Student (Approved)** | `aarav_sharma` | `student123` | `aarav.sharma@westbridge.edu.in` | **Aarav Sharma** - 3rd Year B.Tech CSE (Roll: WB2023CS042) |
+| **Student (Approved)** | `diya_patel` | `student123` | `diya.patel@westbridge.edu.in` | **Diya Patel** - 2nd Year MBA Finance (Roll: WB2024MBA18) |
+| **Student (Pending)** | `arjun_reddy` | `student123` | `arjun.reddy@westbridge.edu.in` | **Arjun Reddy** - 1st Year Mechanical (Roll: WB2025ME105, in Admin Review Queue) |
 
 ---
 

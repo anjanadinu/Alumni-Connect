@@ -28,6 +28,7 @@
       <div class="form-group">
         <label for="{{ form.email.id_for_label }}">College or Personal Email *</label>
         {{ form.email }}
+        <span class="form-text">e.g. student.name@westbridge.edu.in or gmail.com</span>
         {% if form.email.errors %}<div class="form-errors">{{ form.email.errors }}</div>{% endif %}
       </div>
 
@@ -38,8 +39,9 @@
       </div>
 
       <div class="form-group">
-        <label for="{{ form.student_id.id_for_label }}">Student ID Number *</label>
+        <label for="{{ form.student_id.id_for_label }}">Roll Number / Student Registration ID *</label>
         {{ form.student_id }}
+        <span class="form-text">e.g. WB2023CS042 or 23WB1A0501</span>
         {% if form.student_id.errors %}<div class="form-errors">{{ form.student_id.errors }}</div>{% endif %}
       </div>
 

@@ -26,7 +26,7 @@ class StudentRegistrationForm(forms.Form):
     student_id = forms.CharField(
         max_length=30,
         required=True,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. STU202601'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. WB2023CS042'})
     )
     department = forms.ModelChoiceField(
         queryset=Department.objects.all(),
@@ -37,7 +37,7 @@ class StudentRegistrationForm(forms.Form):
     course = forms.CharField(
         max_length=120,
         required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. B.Tech Computer Science'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. B.Tech Computer Science & Engineering'})
     )
     current_year = forms.ChoiceField(
         choices=[('', 'Select Current Year'), ('1st Year', '1st Year'), ('2nd Year', '2nd Year'), ('3rd Year', '3rd Year'), ('4th Year', '4th Year'), ('Postgraduate', 'Postgraduate')],

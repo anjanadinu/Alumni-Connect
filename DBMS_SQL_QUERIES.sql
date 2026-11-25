@@ -153,10 +153,10 @@ WHERE p.role = 'alumni'
 -- Purpose: Safely insert a disposable practice department record into the database.
 -- ------------------------------------------------------------------------------
 INSERT INTO community_department (name, description)
-VALUES ('Department of Environmental Architecture', 'Sustainable building and ecological design');
+VALUES ('Department of Artificial Intelligence & Data Science', 'Machine Learning, Deep Learning, and Big Data Analytics');
 
 -- Verification of INSERT:
-SELECT * FROM community_department WHERE name = 'Department of Environmental Architecture';
+SELECT * FROM community_department WHERE name = 'Department of Artificial Intelligence & Data Science';
 
 
 -- ------------------------------------------------------------------------------
@@ -165,11 +165,10 @@ SELECT * FROM community_department WHERE name = 'Department of Environmental Arc
 -- Purpose: Update the description of the newly inserted practice department record.
 -- ------------------------------------------------------------------------------
 UPDATE community_department
-SET description = 'Updated: Sustainable smart cities and ecological urban design'
-WHERE name = 'Department of Environmental Architecture';
+SET description = 'Updated: Advanced Generative AI, Robotics and Data Engineering';
 
 -- Verification of UPDATE:
-SELECT * FROM community_department WHERE name = 'Department of Environmental Architecture';
+SELECT * FROM community_department WHERE name = 'Department of Artificial Intelligence & Data Science';
 
 
 -- ------------------------------------------------------------------------------
@@ -178,7 +177,7 @@ SELECT * FROM community_department WHERE name = 'Department of Environmental Arc
 -- Purpose: Delete the disposable sample department record cleanly from the database.
 -- ------------------------------------------------------------------------------
 DELETE FROM community_department
-WHERE name = 'Department of Environmental Architecture';
+WHERE name = 'Department of Artificial Intelligence & Data Science';
 
 -- Verification of DELETE (returns 0 rows):
-SELECT * FROM community_department WHERE name = 'Department of Environmental Architecture';
+SELECT * FROM community_department WHERE name = 'Department of Artificial Intelligence & Data Science';
