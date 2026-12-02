@@ -1,11 +1,16 @@
 {% extends 'community/base.html' %}
+{% load static %}
+{% load event_tags %}
 
 {% block title %}Alumni Connect - Westbridge College | Where Every Journey Stays Connected{% endblock %}
 
 {% block content %}
 <!-- Hero Section -->
-<section class="hero">
-  <div class="hero-content">
+<section class="hero" style="position: relative; overflow: hidden;">
+  <div style="position: absolute; right: 0; bottom: 0; width: 55%; height: 100%; opacity: 0.28; pointer-events: none; mask-image: linear-gradient(to right, transparent, black 40%); -webkit-mask-image: linear-gradient(to right, transparent, black 40%);">
+    <img src="{% static 'images/campus-hero.svg' %}" alt="Westbridge College Campus" style="width: 100%; height: 100%; object-fit: cover; object-position: right center;">
+  </div>
+  <div class="hero-content" style="position: relative; z-index: 2;">
     <span class="hero-tag">Official Community Platform</span>
     <h1 class="hero-title">Where Every Journey Stays Connected.</h1>
     <p class="hero-subtitle">Connecting Westbridge College students and alumni worldwide.</p>
@@ -25,13 +30,21 @@
   </div>
 </section>
 
-<!-- About Alumni Connect Brief -->
+<!-- About Alumni Connect Brief with Campus Visual -->
 <section style="margin-bottom: 3rem;">
-  <div class="card" style="border-left: 4px solid var(--navy-primary); background: #ffffff;">
-    <h2 class="card-title">About Alumni Connect</h2>
-    <p style="color: #475569; line-height: 1.8;">
-      Alumni Connect is an exclusive, private community platform designed specifically for Westbridge College. Our mission is to bridge academic learning with real-world industry experience. We empower students to seek targeted guidance from accomplished alumni, enable graduates to give back through mentorship and career opportunities, and provide administrators with a robust system to foster lifelong collegiate relationships.
-    </p>
+  <div class="card" style="border-left: 4px solid var(--navy-primary); background: #ffffff; display: grid; grid-template-columns: 1fr 280px; gap: 2rem; align-items: center;">
+    <div>
+      <h2 class="card-title">About Alumni Connect</h2>
+      <p style="color: #475569; line-height: 1.8; margin-bottom: 0.75rem;">
+        Alumni Connect is an exclusive, private community platform designed specifically for Westbridge College. Our mission is to bridge academic learning with real-world industry experience.
+      </p>
+      <p style="color: #475569; line-height: 1.8;">
+        We empower students to seek targeted guidance from accomplished alumni, enable graduates to give back through mentorship and career opportunities, and provide administrators with a robust system to foster lifelong collegiate relationships.
+      </p>
+    </div>
+    <div style="border-radius: var(--radius-md); overflow: hidden; height: 190px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
+      <img src="{% static 'images/campus-library.svg' %}" alt="Westbridge Heritage" style="width: 100%; height: 100%; object-fit: cover;">
+    </div>
   </div>
 </section>
 
@@ -83,18 +96,27 @@
 
   <div class="grid-3">
     {% for ev in upcoming_events %}
-      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="background: rgba(20, 45, 75, 0.06); padding: 0.35rem 0.75rem; border-radius: 4px; display: inline-block; font-size: 0.78rem; font-weight: 600; color: var(--navy-primary); margin-bottom: 0.75rem;">
-            📅 {{ ev.event_date|date:"F d, Y" }} at {{ ev.event_time|time:"g:i A" }}
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 0;">
+        <div style="height: 150px; width: 100%; position: relative; overflow: hidden; background: var(--navy-primary);">
+          {% if ev.image %}
+            <img src="{{ ev.image.url }}" alt="{{ ev.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+          {% else %}
+            <img src="{{ ev.title|event_image }}" alt="{{ ev.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+          {% endif %}
+          <div style="position: absolute; top: 10px; left: 10px; background: rgba(20, 45, 75, 0.85); backdrop-filter: blur(4px); padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: #FFFFFF; border: 1px solid rgba(213, 173, 97, 0.4);">
+            📅 {{ ev.event_date|date:"M d, Y" }}
           </div>
-          <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.2rem; margin-bottom: 0.5rem;">{{ ev.title }}</h3>
-          <p style="font-size: 0.85rem; color: #475569; margin-bottom: 0.5rem;"><strong>Venue:</strong> {{ ev.venue }}</p>
-          <p style="font-size: 0.85rem; color: #64748B;">{{ ev.description|truncatewords:20 }}</p>
         </div>
-        <div style="margin-top: 1rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 0.78rem; color: #64748B;">Registered: {{ ev.registered_count }}/{{ ev.capacity }}</span>
-          <a href="{% url 'event_detail' ev.id %}" class="btn btn-navy btn-sm">Details &rarr;</a>
+        <div style="padding: 1.25rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.15rem; margin-bottom: 0.4rem; line-height: 1.35;">{{ ev.title }}</h3>
+            <p style="font-size: 0.82rem; color: #475569; margin-bottom: 0.4rem;"><strong>Venue:</strong> {{ ev.venue|truncatewords:5 }}</p>
+            <p style="font-size: 0.82rem; color: #64748B;">{{ ev.description|truncatewords:15 }}</p>
+          </div>
+          <div style="margin-top: 1rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.78rem; color: #64748B;">Registered: {{ ev.registered_count }}/{{ ev.capacity }}</span>
+            <a href="{% url 'event_detail' ev.id %}" class="btn btn-navy btn-sm">Details &rarr;</a>
+          </div>
         </div>
       </div>
     {% empty %}
@@ -117,22 +139,26 @@
 
   <div class="grid-3">
     {% for story in recent_stories %}
-      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 0;">
+        <div style="height: 150px; overflow: hidden; background: var(--navy-primary); width: 100%;">
           {% if story.photo %}
-            <div style="height: 160px; overflow: hidden; border-radius: 6px; margin-bottom: 0.75rem;">
-              <img src="{{ story.photo.url }}" alt="{{ story.title }}" style="width: 100%; height: 100%; object-fit: cover;">
-            </div>
+            <img src="{{ story.photo.url }}" alt="{{ story.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+          {% else %}
+            <img src="{{ story.title|story_image }}" alt="{{ story.title }}" style="width: 100%; height: 100%; object-fit: cover;">
           {% endif %}
-          <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.15rem; margin-bottom: 0.4rem;">{{ story.title }}</h3>
-          <p style="font-size: 0.82rem; color: var(--gold-dark); font-weight: 600; margin-bottom: 0.5rem;">
-            By {{ story.submitted_by.user.get_full_name|default:story.submitted_by.user.username }} 
-            {% if story.submitted_by.graduation_year %}(Class of '{{ story.submitted_by.graduation_year }}){% endif %}
-          </p>
-          <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">{{ story.description|truncatewords:25 }}</p>
         </div>
-        <div style="margin-top: 1rem; font-size: 0.75rem; color: #94A3B8;">
-          Published on {{ story.created_at|date:"M d, Y" }}
+        <div style="padding: 1.25rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.15rem; margin-bottom: 0.35rem; line-height: 1.35;">{{ story.title }}</h3>
+            <p style="font-size: 0.8rem; color: var(--gold-dark); font-weight: 600; margin-bottom: 0.5rem;">
+              By {{ story.submitted_by.user.get_full_name|default:story.submitted_by.user.username }} 
+              {% if story.submitted_by.graduation_year %}(Class of '{{ story.submitted_by.graduation_year }}){% endif %}
+            </p>
+            <p style="font-size: 0.82rem; color: #475569; line-height: 1.6;">{{ story.description|truncatewords:20 }}</p>
+          </div>
+          <div style="margin-top: 0.85rem; font-size: 0.75rem; color: #94A3B8; border-top: 1px solid #E2E8F0; padding-top: 0.5rem;">
+            Published {{ story.created_at|date:"M d, Y" }}
+          </div>
         </div>
       </div>
     {% empty %}

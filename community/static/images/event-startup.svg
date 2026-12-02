@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+  <defs>
+    <linearGradient id="startupGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#142D4B"/>
+      <stop offset="100%" stop-color="#2D1B4E"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="340" fill="url(#startupGrad)"/>
+
+  <!-- Upward Trajectory / Growth Bars -->
+  <rect x="130" y="210" width="35" height="70" fill="#3B82F6" rx="4" opacity="0.7"/>
+  <rect x="185" y="170" width="35" height="110" fill="#60A5FA" rx="4" opacity="0.8"/>
+  <rect x="240" y="125" width="35" height="155" fill="#D5AD61" rx="4"/>
+  <rect x="295" y="80" width="35" height="200" fill="#10B981" rx="4"/>
+
+  <!-- Rocket Launch -->
+  <g transform="translate(420, 140) rotate(-45)">
+    <!-- Rocket Body -->
+    <path d="M 0 -40 C 20 -15 20 25 15 40 L -15 40 C -20 25 -20 -15 0 -40 Z" fill="#FFFFFF"/>
+    <!-- Window -->
+    <circle cx="0" cy="0" r="9" fill="#142D4B" stroke="#D5AD61" stroke-width="2"/>
+    <!-- Fins -->
+    <path d="M -15 25 L -30 40 L -15 40 Z" fill="#EF4444"/>
+    <path d="M 15 25 L 30 40 L 15 40 Z" fill="#EF4444"/>
+    <!-- Exhaust Flame -->
+    <polygon points="-8,40 0,65 8,40" fill="#F59E0B"/>
+    <polygon points="-4,40 0,55 4,40" fill="#FDE68A"/>
+  </g>
+
+  <!-- Growth Line Vector -->
+  <path d="M 100 240 Q 250 160 400 60" fill="none" stroke="#FDE68A" stroke-width="3" stroke-dasharray="6,4"/>
+
+  <!-- Label Badge -->
+  <rect x="180" y="270" width="240" height="34" rx="17" fill="#142D4B" stroke="#D5AD61" stroke-width="1.5"/>
+  <text x="300" y="292" fill="#FFFFFF" font-family="'Poppins', sans-serif" font-weight="600" font-size="12" text-anchor="middle" letter-spacing="1">STARTUP PITCH FEST</text>
+</svg>

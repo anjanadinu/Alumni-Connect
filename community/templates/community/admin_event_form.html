@@ -12,7 +12,7 @@
       </div>
     </div>
 
-    <form method="post" novalidate>
+    <form method="post" enctype="multipart/form-data" novalidate>
       {% csrf_token %}
       
       <div class="form-group">
@@ -23,7 +23,7 @@
 
       <div class="grid-2">
         <div class="form-group">
-          <label for="{{ form.event_date.id_for_label }}">Event Date *</label>
+          <label for="{{ form.event_date.id_for_label }}">Event Date * <small style="color: #64748B;">(Upcoming dates only)</small></label>
           {{ form.event_date }}
           {% if form.event_date.errors %}<div class="form-errors">{{ form.event_date.errors }}</div>{% endif %}
         </div>
@@ -47,6 +47,12 @@
           {{ form.capacity }}
           {% if form.capacity.errors %}<div class="form-errors">{{ form.capacity.errors }}</div>{% endif %}
         </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.image.id_for_label }}">Event Banner / Poster Image <small style="color: #64748B;">(Optional - visible in description & event pages)</small></label>
+        {{ form.image }}
+        {% if form.image.errors %}<div class="form-errors">{{ form.image.errors }}</div>{% endif %}
       </div>
 
       <div class="form-group">

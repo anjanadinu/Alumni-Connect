@@ -1,4 +1,5 @@
 {% extends 'community/base.html' %}
+{% load event_tags %}
 
 {% block title %}Alumni Success Stories - Westbridge College{% endblock %}
 
@@ -9,40 +10,58 @@
     <p>Read about the milestones, careers, and contributions of Westbridge graduates</p>
   </div>
   {% if user.is_authenticated and profile.role == 'alumni' and profile.is_approved %}
-    <a href="{% url 'submit_success_story' %}" class="btn btn-primary btn-sm">+ Share Your Story</a>
+  <a href="{% url 'submit_success_story' %}" class="btn btn-primary btn-sm">+ Share Your Story</a>
   {% endif %}
 </div>
 
 <div class="grid-3">
   {% for story in stories %}
-    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+  <div class="card"
+    style="display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 0;">
+    <!-- Story Visual Graphic -->
+    <div style="height: 170px; overflow: hidden; background: var(--navy-primary); width: 100%;">
+      {% if story.photo %}
+      <img src="{{ story.photo.url }}" alt="{{ story.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+      {% else %}
+      <img src="{{ story.title|story_image }}" alt="{{ story.title }}"
+        style="width: 100%; height: 100%; object-fit: cover;">
+      {% endif %}
+    </div>
+
+    <div style="padding: 1.25rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
       <div>
-        {% if story.photo %}
-          <div style="height: 180px; overflow: hidden; border-radius: 6px; margin-bottom: 1rem;">
-            <img src="{{ story.photo.url }}" alt="{{ story.title }}" style="width: 100%; height: 100%; object-fit: cover;">
-          </div>
-        {% endif %}
-        <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.25rem; margin-bottom: 0.5rem;">{{ story.title }}</h3>
+        <h3
+          style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.25rem; margin-bottom: 0.5rem; line-height: 1.35;">
+          {{ story.title }}</h3>
         <p style="font-size: 0.82rem; color: var(--gold-dark); font-weight: 600; margin-bottom: 0.75rem;">
           By {{ story.submitted_by.user.get_full_name|default:story.submitted_by.user.username }}
           {% if story.submitted_by.department %} &bull; {{ story.submitted_by.department.name }}{% endif %}
           {% if story.submitted_by.graduation_year %} (Class of '{{ story.submitted_by.graduation_year }}){% endif %}
         </p>
-        <p style="font-size: 0.88rem; color: #475569; line-height: 1.7; white-space: pre-line;">{{ story.description }}</p>
+        <p style="font-size: 0.88rem; color: #475569; line-height: 1.7; white-space: pre-line;">{{ story.description }}
+        </p>
       </div>
 
-      <div style="margin-top: 1rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #94A3B8;">
+      <div
+        style="margin-top: 1rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #94A3B8;">
         <span>Published {{ story.created_at|date:"F d, Y" }}</span>
-        {% if user.is_superuser or user.profile.role == 'admin' %}
-          <a href="{% url 'admin_delete_story' story.id %}" style="color: #EF4444; font-weight: 600;" onclick="return confirm('Remove this story?')">Remove (Admin)</a>
-        {% endif %}
+        <div style="display: flex; gap: 0.4rem; align-items: center;">
+          {% if user.is_authenticated and story.submitted_by.user == user %}
+            <a href="{% url 'edit_success_story' story.id %}" class="btn btn-outline-dark btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">✏️ Edit</a>
+            <a href="{% url 'delete_success_story' story.id %}" class="btn btn-danger btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="return confirm('Delete your story?')">Delete</a>
+          {% elif user.is_superuser or user.profile.role == 'admin' %}
+            <a href="{% url 'admin_delete_story' story.id %}" style="color: #EF4444; font-weight: 600;" onclick="return confirm('Remove this story?')">Remove (Admin)</a>
+          {% endif %}
+        </div>
       </div>
     </div>
+  </div>
   {% empty %}
-    <div class="card" style="grid-column: 1 / -1; text-align: center; color: #64748B; padding: 3rem;">
-      <h3 style="color: var(--navy-primary); font-family: var(--font-serif); margin-bottom: 0.5rem;">No Stories Published Yet</h3>
-      <p>Graduates of Westbridge College can share their journeys from their alumni dashboard.</p>
-    </div>
+  <div class="card" style="grid-column: 1 / -1; text-align: center; color: #64748B; padding: 3rem;">
+    <h3 style="color: var(--navy-primary); font-family: var(--font-serif); margin-bottom: 0.5rem;">No Stories Published
+      Yet</h3>
+    <p>Graduates of Westbridge College can share their journeys from their alumni dashboard.</p>
+  </div>
   {% endfor %}
 </div>
 {% endblock %}

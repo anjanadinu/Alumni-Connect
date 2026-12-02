@@ -1,47 +1,116 @@
 {% extends 'community/base.html' %}
+{% load static %}
 
-{% block title %}About Westbridge College - Alumni Connect{% endblock %}
+{% block title %}About Alumni Connect & Westbridge College{% endblock %}
 
 {% block content %}
-<div style="max-width: 900px; margin: 0 auto;">
+<div style="max-width: 950px; margin: 0 auto;">
+  <!-- Section Title -->
   <div class="section-header">
     <div>
-      <h2>About Westbridge College</h2>
-      <p>A fictional multidisciplinary institution fostering academic excellence</p>
+      <h2>About Alumni Connect</h2>
+      <p>Westbridge College's dedicated platform for institutional engagement, mentorship & career growth</p>
     </div>
   </div>
 
-  <div class="card" style="margin-bottom: 2rem;">
-    <h3 class="card-title">Our Institution</h3>
-    <p style="color: #475569; line-height: 1.8; margin-bottom: 1rem;">
-      Established as a center for scholarly pursuit and professional development, <strong>Westbridge College</strong> provides world-class undergraduate and postgraduate education across technology, business, life sciences, engineering, and the arts. Our multidisciplinary campus inspires collaboration and creative problem-solving.
-    </p>
-    <p style="color: #475569; line-height: 1.8;">
-      Over the decades, thousands of Westbridge graduates have gone on to lead Fortune 500 corporations, launch groundbreaking startups, pioneer scientific discoveries, and spearhead transformative civic initiatives globally.
-    </p>
+  <!-- Primary Showcase: About the Platform -->
+  <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--gold-accent); padding: 2rem;">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 320px;">
+        <span class="hero-tag" style="margin-bottom: 0.75rem;">Official Digital Ecosystem</span>
+        <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.6rem; margin-bottom: 0.75rem;">
+          Bridging Campus Learning with Real-World Industry
+        </h3>
+        <p style="color: #475569; line-height: 1.8; margin-bottom: 1rem; font-size: 0.98rem;">
+          <strong>Alumni Connect</strong> is the central online community developed exclusively for Westbridge College. It bridges the transition from undergraduate study to thriving professional practice by enabling structured interaction between current students, accomplished alumni mentors, and institutional leadership.
+        </p>
+        <p style="color: #475569; line-height: 1.8; font-size: 0.98rem;">
+          Unlike generalized social networks, Alumni Connect provides a verified, private, ad-free collegiate environment where every profile, career posting, and mentorship request is authenticated for safety and relevance.
+        </p>
+      </div>
+
+      <div style="width: 260px; height: 180px; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); flex-shrink: 0;">
+        <img src="{% static 'images/campus-library.svg' %}" alt="Alumni Connect Digital Hub" style="width: 100%; height: 100%; object-fit: cover;">
+      </div>
+    </div>
   </div>
 
+  <!-- What the Platform Does (Core Modules) -->
+  <div class="section-header" style="margin-top: 2.5rem; margin-bottom: 1.25rem;">
+    <div>
+      <h3 style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--navy-primary);">How Alumni Connect Powers the Community</h3>
+      <p>Key pillars and tools available to our students, alumni, and administrators</p>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom: 3rem;">
+    <div class="card" style="border-top: 3px solid var(--navy-primary);">
+      <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🤝</div>
+      <h4 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.15rem; margin-bottom: 0.4rem;">Direct 1-on-1 Mentorship</h4>
+      <p style="font-size: 0.88rem; color: #64748B; line-height: 1.6;">
+        Enables students to identify senior mentors by domain, send customized guidance requests, and receive 1-on-1 industry prep and career direction.
+      </p>
+    </div>
+
+    <div class="card" style="border-top: 3px solid var(--gold-accent);">
+      <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🔍</div>
+      <h4 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.15rem; margin-bottom: 0.4rem;">Smart Directory Search</h4>
+      <p style="font-size: 0.88rem; color: #64748B; line-height: 1.6;">
+        Explore graduates with asynchronous Fetch API filtering across graduation batches, departments, company affiliations, and skill sets.
+      </p>
+    </div>
+
+    <div class="card" style="border-top: 3px solid var(--navy-secondary);">
+      <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">💼</div>
+      <h4 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.15rem; margin-bottom: 0.4rem;">Verified Career Portal</h4>
+      <p style="font-size: 0.88rem; color: #64748B; line-height: 1.6;">
+        Alumni post internships and job vacancies directly from their hiring teams, reviewed and vetted by college administrators before publishing.
+      </p>
+    </div>
+  </div>
+
+  <!-- Secondary: Important About the Institution -->
+  <div class="section-header" style="margin-bottom: 1.25rem;">
+    <div>
+      <h3 style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--navy-primary);">About Westbridge College</h3>
+      <p>Institutional heritage, academic excellence, and campus ethos</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 2rem; padding: 0; overflow: hidden;">
+    <div style="height: 220px; width: 100%; position: relative;">
+      <img src="{% static 'images/campus-hero.svg' %}" alt="Westbridge Campus" style="width: 100%; height: 100%; object-fit: cover;">
+      <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(20,45,75,0.95), transparent); padding: 1.25rem 1.75rem; color: #fff;">
+        <h4 style="font-family: var(--font-serif); font-size: 1.4rem; margin: 0; color: #fff;">Knowledge Park Campus, Bengaluru</h4>
+        <p style="margin: 0; font-size: 0.85rem; color: var(--gold-accent);">Established 1975 &bull; Autonomous Multidisciplinary Institution</p>
+      </div>
+    </div>
+
+    <div style="padding: 1.75rem;">
+      <p style="color: #475569; line-height: 1.8; margin-bottom: 1rem; font-size: 0.95rem;">
+        Westbridge College is a premier higher education institution recognized for excellence across Computer Science, Electronics, Mechanical Engineering, Management, and Life Sciences. With modern research laboratories, incubation centres, and active industry partnerships, Westbridge provides comprehensive undergraduate and postgraduate training.
+      </p>
+      <p style="color: #475569; line-height: 1.8; font-size: 0.95rem;">
+        Over the last five decades, more than 25,000 Westbridge graduates have joined top global technology enterprises, founded pioneering startups, authored scientific patents, and contributed to nation-building initiatives across India and internationally.
+      </p>
+    </div>
+  </div>
+
+  <!-- Vision & Mission -->
   <div class="grid-2" style="margin-bottom: 2rem;">
     <div class="card" style="border-top: 4px solid var(--navy-primary);">
-      <h3 class="card-title">Our Vision</h3>
-      <p style="color: #475569; line-height: 1.7;">
-        To be a premier global institution recognized for nurturing ethically conscious innovators, critical thinkers, and industry leaders whose collective impact elevates society.
+      <h4 class="card-title" style="font-size: 1.15rem;">Institutional Vision</h4>
+      <p style="color: #475569; line-height: 1.7; font-size: 0.92rem;">
+        To be a center of transformative learning recognized for producing ethically grounded leaders, innovative engineers, and analytical thinkers who drive social and technological progress.
       </p>
     </div>
 
     <div class="card" style="border-top: 4px solid var(--gold-accent);">
-      <h3 class="card-title">Our Mission</h3>
-      <p style="color: #475569; line-height: 1.7;">
-        To empower diverse learners through rigorous multidisciplinary scholarship, hands-on experiential education, and lifelong community mentorship that transcends graduation day.
+      <h4 class="card-title" style="font-size: 1.15rem;">Institutional Mission</h4>
+      <p style="color: #475569; line-height: 1.7; font-size: 0.92rem;">
+        To deliver rigorous multidisciplinary academic programs, foster experiential research, and cultivate an enduring, mutually enriching connection with our global alumni network.
       </p>
     </div>
-  </div>
-
-  <div class="card">
-    <h3 class="card-title">Why Alumni Connect?</h3>
-    <p style="color: #475569; line-height: 1.8;">
-      The transition from academic study to thriving professional practice can be challenging. <strong>Alumni Connect</strong> ensures that current Westbridge students never walk this path alone. By facilitating structured mentorship, shared employment opportunities, and purposeful campus networking, we ensure every student benefits from the collective wisdom and warmth of the Westbridge family.
-    </p>
   </div>
 </div>
 {% endblock %}

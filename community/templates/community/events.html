@@ -1,4 +1,5 @@
 {% extends 'community/base.html' %}
+{% load event_tags %}
 
 {% block title %}Events - Westbridge College Alumni Connect{% endblock %}
 
@@ -6,50 +7,74 @@
 <div class="section-header">
   <div>
     <h2>College & Alumni Events</h2>
-    <p>Public listings of guest lectures, workshops, and annual reunions</p>
+    <p>Public listings of guest lectures, workshops, conclaves, and annual reunions</p>
   </div>
   {% if user.is_superuser or user.profile.role == 'admin' %}
-    <a href="{% url 'admin_event_create' %}" class="btn btn-primary btn-sm">+ Create New Event</a>
+  <a href="{% url 'admin_event_create' %}" class="btn btn-primary btn-sm">+ Create New Event</a>
   {% endif %}
 </div>
 
 <div class="grid-3">
   {% for ev in events %}
-    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+  <div class="card"
+    style="display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 0;">
+    <!-- Event Visual Banner -->
+    <div style="height: 160px; width: 100%; position: relative; overflow: hidden; background: var(--navy-primary);">
+      {% if ev.image %}
+        <img src="{{ ev.image.url }}" alt="{{ ev.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+      {% else %}
+        <img src="{{ ev.title|event_image }}" alt="{{ ev.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+      {% endif %}
+      <div
+        style="position: absolute; top: 12px; left: 12px; background: rgba(20, 45, 75, 0.85); backdrop-filter: blur(4px); padding: 0.35rem 0.75rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; color: #FFFFFF; border: 1px solid rgba(213, 173, 97, 0.4);">
+        📅 {{ ev.event_date|date:"F d, Y" }}
+      </div>
+    </div>
+
+    <div style="padding: 1.25rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
       <div>
-        <div style="background: rgba(20, 45, 75, 0.08); padding: 0.35rem 0.75rem; border-radius: 4px; display: inline-block; font-size: 0.8rem; font-weight: 600; color: var(--navy-primary); margin-bottom: 0.75rem;">
-          📅 {{ ev.event_date|date:"F d, Y" }} &bull; {{ ev.event_time|time:"g:i A" }}
-        </div>
-        <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.25rem; margin-bottom: 0.5rem;">{{ ev.title }}</h3>
-        <p style="font-size: 0.88rem; color: #475569; margin-bottom: 0.5rem;">📍 <strong>Venue:</strong> {{ ev.venue }}</p>
-        <p style="font-size: 0.85rem; color: #64748B; line-height: 1.6;">{{ ev.description|truncatewords:25 }}</p>
+        <span style="font-size: 0.75rem; color: #64748B; font-weight: 600;">⏰ {{ ev.event_time|time:"g:i A" }}
+          IST</span>
+        <h3
+          style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.2rem; margin: 0.4rem 0 0.5rem; line-height: 1.35;">
+          {{ ev.title }}</h3>
+        <p style="font-size: 0.85rem; color: #475569; margin-bottom: 0.5rem;">📍 <strong>Venue:</strong> {{ ev.venue }}
+        </p>
+        <p style="font-size: 0.85rem; color: #64748B; line-height: 1.6;">{{ ev.description|truncatewords:20 }}</p>
       </div>
 
       <div style="margin-top: 1.25rem; border-top: 1px solid #E2E8F0; padding-top: 0.85rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-size: 0.8rem; color: #64748B;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-size: 0.8rem; color: #64748B;">
           <span>Capacity: <strong>{{ ev.registered_count }}/{{ ev.capacity }}</strong></span>
           {% if ev.is_full %}
-            <span style="color: #EF4444; font-weight: 600;">Full</span>
+          <span style="color: #EF4444; font-weight: 600;">Full</span>
           {% endif %}
         </div>
 
         <div style="display: flex; gap: 0.5rem;">
           <a href="{% url 'event_detail' ev.id %}" class="btn btn-navy btn-sm" style="flex: 1;">View Details</a>
-          {% if user.is_authenticated and profile.is_approved %}
-            {% if ev.id in user_registered_event_ids %}
-              <a href="{% url 'event_cancel' ev.id %}" class="btn btn-outline-dark btn-sm" style="color: #EF4444; border-color: #EF4444;">Cancel</a>
-            {% elif not ev.is_full %}
-              <a href="{% url 'event_register' ev.id %}" class="btn btn-primary btn-sm">Register</a>
-            {% endif %}
+          {% if user.is_superuser or user.profile.role == 'admin' %}
+          <a href="{% url 'admin_event_delete' ev.id %}" class="btn btn-danger btn-sm"
+            onclick="return confirm('Delete event \'{{ ev.title }}\'?')">Delete</a>
+          {% elif user.is_authenticated and profile.is_approved %}
+          {% if ev.id in user_registered_event_ids %}
+          <a href="{% url 'event_cancel' ev.id %}" class="btn btn-outline-dark btn-sm"
+            style="color: #EF4444; border-color: #EF4444;">Cancel</a>
+          {% elif not ev.is_full %}
+          <a href="{% url 'event_register' ev.id %}" class="btn btn-primary btn-sm">Register</a>
+          {% endif %}
           {% endif %}
         </div>
       </div>
     </div>
+  </div>
   {% empty %}
-    <div class="card" style="grid-column: 1 / -1; text-align: center; color: #64748B; padding: 3rem;">
-      <h3 style="color: var(--navy-primary); font-family: var(--font-serif); margin-bottom: 0.5rem;">No Events Scheduled</h3>
-      <p>Upcoming reunions, seminars and meetups will be listed here.</p>
-    </div>
+  <div class="card" style="grid-column: 1 / -1; text-align: center; color: #64748B; padding: 3rem;">
+    <h3 style="color: var(--navy-primary); font-family: var(--font-serif); margin-bottom: 0.5rem;">No Events Scheduled
+    </h3>
+    <p>Upcoming reunions, seminars and conclaves will be listed here.</p>
+  </div>
   {% endfor %}
 </div>
 {% endblock %}

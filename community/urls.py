@@ -29,6 +29,10 @@ urlpatterns = [
     path('directory/', views.alumni_directory_view, name='alumni_directory'),
     path('api/directory/search/', views.directory_search_api, name='directory_search_api'),
 
+    # Admin Student Directory & API
+    path('admin/students/', views.admin_student_directory_view, name='admin_student_directory'),
+    path('api/admin/students/search/', views.admin_student_search_api, name='admin_student_search_api'),
+
     # Mentorship Workflow
     path('mentorship/request/<int:alumni_id>/', views.request_mentorship_view, name='request_mentorship'),
     path('mentorship/respond/<int:request_id>/<str:action>/', views.respond_mentorship_view, name='respond_mentorship'),
@@ -46,6 +50,8 @@ urlpatterns = [
 
     # Success Stories
     path('success-stories/submit/', views.submit_success_story_view, name='submit_success_story'),
+    path('success-stories/edit/<int:story_id>/', views.edit_success_story_view, name='edit_success_story'),
+    path('success-stories/delete/<int:story_id>/', views.delete_success_story_view, name='delete_success_story'),
     path('admin/stories/<int:story_id>/delete/', views.admin_delete_story_view, name='admin_delete_story'),
 
     # Admin Management

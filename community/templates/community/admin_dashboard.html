@@ -9,7 +9,9 @@
     <p>System overview, approvals, content moderation and institutional management</p>
   </div>
   <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-    <a href="{% url 'admin_user_management' %}" class="btn btn-primary btn-sm">👥 Manage Registrations</a>
+    <a href="{% url 'admin_user_management' %}" class="btn btn-primary btn-sm">👥 Review Pending Registrations</a>
+    <a href="{% url 'admin_student_directory' %}" class="btn btn-outline-dark btn-sm">🎓 Student Directory</a>
+    <a href="{% url 'alumni_directory' %}" class="btn btn-outline-dark btn-sm">👔 Alumni Directory</a>
     <a href="{% url 'admin_career_management' %}" class="btn btn-outline-dark btn-sm">💼 Career Posts</a>
     <a href="{% url 'admin_department_management' %}" class="btn btn-navy btn-sm">🏛️ Departments</a>
     <a href="{% url 'admin_event_create' %}" class="btn btn-outline-dark btn-sm">📅 New Event</a>
@@ -23,7 +25,7 @@
     <div class="stat-icon">🎓</div>
     <div>
       <div class="stat-number">{{ total_students }}</div>
-      <div class="stat-label">Enrolled Students</div>
+      <div class="stat-label"><a href="{% url 'admin_student_directory' %}" style="color: inherit; text-decoration: underline;">Enrolled Students</a></div>
     </div>
   </div>
 
@@ -39,7 +41,7 @@
     <div class="stat-icon" style="color: var(--warning-color);">⏳</div>
     <div>
       <div class="stat-number">{{ pending_users }}</div>
-      <div class="stat-label">Pending Users</div>
+      <div class="stat-label"><a href="{% url 'admin_user_management' %}" style="color: inherit; text-decoration: underline;">Pending Registrations</a></div>
     </div>
   </div>
 

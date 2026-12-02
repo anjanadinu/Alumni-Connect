@@ -1,4 +1,5 @@
 {% extends 'community/base.html' %}
+{% load company_tags %}
 
 {% block title %}Student Dashboard - Westbridge College{% endblock %}
 
@@ -60,6 +61,7 @@
                 <th>Company / Role</th>
                 <th>Requested Date</th>
                 <th>Status</th>
+                <th>Mentor Contact & Guidance</th>
               </tr>
             </thead>
             <tbody>
@@ -74,6 +76,18 @@
                     <span class="status-badge status-{{ req.status }}">
                       {{ req.get_status_display }}
                     </span>
+                  </td>
+                  <td>
+                    {% if req.status == 'accepted' %}
+                      <div style="background: #ECFDF5; border: 1px solid #A7F3D0; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.85rem; color: #065F46;">
+                        <strong>📞 Contact Details:</strong><br>
+                        <span style="white-space: pre-line;">{{ req.contact_info|default:req.alumni.user.email }}</span>
+                      </div>
+                    {% elif req.status == 'pending' %}
+                      <small style="color: #64748B;">Awaiting mentor response</small>
+                    {% else %}
+                      <small style="color: #EF4444;">Request not accepted</small>
+                    {% endif %}
                   </td>
                 </tr>
               {% endfor %}
@@ -133,18 +147,18 @@
 
       <div class="grid-2">
         {% for opp in approved_careers %}
-          <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; background: #FAFBFD;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-              <div>
-                <h4 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.05rem;">{{ opp.title }}</h4>
-                <p style="font-size: 0.85rem; font-weight: 600; color: #1E3E66;">{{ opp.company }} &bull; {{ opp.location }}</p>
+          <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; background: #FAFBFD; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                {{ opp.company|company_emblem }}
+                <div style="flex: 1;">
+                  <h4 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.05rem; margin: 0;">{{ opp.title }}</h4>
+                  <p style="font-size: 0.85rem; font-weight: 600; color: #1E3E66; margin: 0;">{{ opp.company }} &bull; <span style="font-weight: 400; color: #64748B;">{{ opp.location }}</span></p>
+                </div>
               </div>
-              <span style="font-size: 0.72rem; background: rgba(20,45,75,0.08); padding: 2px 6px; border-radius: 4px; font-weight: 600;">
-                {{ opp.get_opportunity_type_display }}
-              </span>
+              <p style="font-size: 0.82rem; color: #64748B; margin: 0.5rem 0;">{{ opp.description|truncatewords:15 }}</p>
             </div>
-            <p style="font-size: 0.82rem; color: #64748B; margin: 0.5rem 0;">{{ opp.description|truncatewords:15 }}</p>
-            <a href="{{ opp.application_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm" style="width: 100%;">
+            <a href="{{ opp.application_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm" style="width: 100%; margin-top: 0.5rem;">
               Apply Externally &nearr;
             </a>
           </div>

@@ -1,3 +1,5 @@
+import re
+from datetime import date
 from django import forms
 from django.contrib.auth.models import User
 from .models import Department, UserProfile, Event, CareerOpportunity, SuccessStory, MentorshipRequest
@@ -5,6 +7,48 @@ from .models import Department, UserProfile, Event, CareerOpportunity, SuccessSt
 # ==============================================================================
 # ALUMNI CONNECT - FORMS & VALIDATION
 # ==============================================================================
+
+def validate_custom_username(username):
+    username = username.strip()
+    if not re.match(r'^[a-zA-Z0-9_.-]+$', username):
+        raise forms.ValidationError(
+            "Username can only contain letters, numbers, underscores (_), hyphens (-), and periods (.). Spaces and other special characters are invalid."
+        )
+    if len(username) < 3:
+        raise forms.ValidationError("Username must be at least 3 characters long.")
+    if User.objects.filter(username__iexact=username).exists():
+        raise forms.ValidationError("This username is already taken. Please choose another.")
+    return username
+
+def validate_custom_email(email):
+    email = email.strip().lower()
+    # Check for valid standard email format with allowed characters only (no quotes, backslashes, spaces, angular brackets, commas)
+    if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
+        raise forms.ValidationError(
+            "Email contains invalid characters or an invalid format. Only alphanumeric characters, dots, underscores, hyphens, and standard domain format are allowed."
+        )
+    if User.objects.filter(email__iexact=email).exists():
+        raise forms.ValidationError("An account with this email already exists.")
+    return email
+
+def validate_custom_password(password):
+    # Length check
+    if len(password) < 6:
+        raise forms.ValidationError("Password must be at least 6 characters long.")
+    # Check for disallowed characters such as spaces, quotes, control characters, or angle brackets
+    disallowed_chars = [' ', '"', "'", '<', '>', '\\', '`']
+    found_invalid = [c for c in disallowed_chars if c in password]
+    if found_invalid:
+        display_invalid = ' '.join(f"'{c}'" if c != ' ' else "'space'" for c in found_invalid)
+        raise forms.ValidationError(
+            f"Password contains invalid character(s): {display_invalid}. Spaces, quotes, backslashes, and angle brackets are not permitted."
+        )
+    # Password must contain at least one letter and at least one digit or special symbol (@, $, !, %, *, ?, &, #, _, -)
+    if not re.search(r'[a-zA-Z]', password):
+        raise forms.ValidationError("Password must contain at least one alphabet letter.")
+    if not re.search(r'[0-9@$!%*?&#_.-]', password):
+        raise forms.ValidationError("Password must contain at least one number or special character.")
+    return password
 
 class StudentRegistrationForm(forms.Form):
     """
@@ -14,6 +58,11 @@ class StudentRegistrationForm(forms.Form):
         max_length=150,
         required=True,
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter your full name'})
+    )
+    username = forms.CharField(
+        max_length=150,
+        required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Choose a unique username'})
     )
     email = forms.EmailField(
         required=True,
@@ -49,11 +98,14 @@ class StudentRegistrationForm(forms.Form):
         widget=forms.FileInput(attrs={'class': 'form-control'})
     )
 
+    def clean_username(self):
+        return validate_custom_username(self.cleaned_data.get('username', ''))
+
     def clean_email(self):
-        email = self.cleaned_data.get('email').strip().lower()
-        if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("An account with this email already exists.")
-        return email
+        return validate_custom_email(self.cleaned_data.get('email', ''))
+
+    def clean_password(self):
+        return validate_custom_password(self.cleaned_data.get('password', ''))
 
     def clean_student_id(self):
         student_id = self.cleaned_data.get('student_id').strip()
@@ -70,6 +122,11 @@ class AlumniRegistrationForm(forms.Form):
         max_length=150,
         required=True,
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter your full name'})
+    )
+    username = forms.CharField(
+        max_length=150,
+        required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Choose a unique username'})
     )
     email = forms.EmailField(
         required=True,
@@ -125,11 +182,14 @@ class AlumniRegistrationForm(forms.Form):
         widget=forms.FileInput(attrs={'class': 'form-control'})
     )
 
+    def clean_username(self):
+        return validate_custom_username(self.cleaned_data.get('username', ''))
+
     def clean_email(self):
-        email = self.cleaned_data.get('email').strip().lower()
-        if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("An account with this email already exists.")
-        return email
+        return validate_custom_email(self.cleaned_data.get('email', ''))
+
+    def clean_password(self):
+        return validate_custom_password(self.cleaned_data.get('password', ''))
 
 
 class ProfileEditForm(forms.ModelForm):
@@ -206,18 +266,32 @@ class SuccessStoryForm(forms.ModelForm):
 class EventForm(forms.ModelForm):
     """
     Event creation and update form for administrators.
+    Allows image upload and restricts date selection to today and future dates.
     """
     class Meta:
         model = Event
-        fields = ['title', 'event_date', 'event_time', 'venue', 'capacity', 'description']
+        fields = ['title', 'event_date', 'event_time', 'venue', 'capacity', 'image', 'description']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Annual Alumni Meet 2026'}),
             'event_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
             'event_time': forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}),
-            'venue': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. College Auditorium / Zoom Link'}),
+            'venue': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. College Auditorium / Seminar Hall'}),
             'capacity': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
+            'image': forms.FileInput(attrs={'class': 'form-control'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Event highlights, schedule, and guest speakers...'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Enforce HTML5 min date attribute to today's date so past dates are blocked in the picker
+        today_str = date.today().strftime('%Y-%m-%d')
+        self.fields['event_date'].widget.attrs['min'] = today_str
+
+    def clean_event_date(self):
+        selected_date = self.cleaned_data.get('event_date')
+        if selected_date and selected_date < date.today():
+            raise forms.ValidationError("Event date cannot be in the past. Please select today or an upcoming date.")
+        return selected_date
 
 
 class DepartmentForm(forms.ModelForm):

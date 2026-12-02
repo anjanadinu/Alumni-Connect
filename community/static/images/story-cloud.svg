@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cloudStory" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#142D4B"/>
+      <stop offset="100%" stop-color="#0F5298"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="340" fill="url(#cloudStory)"/>
+
+  <!-- Code Editor Window Preview -->
+  <rect x="80" y="50" width="440" height="230" rx="10" fill="#0A1828" stroke="#254366" stroke-width="2"/>
+  <rect x="80" y="50" width="440" height="30" rx="10" fill="#142D4B"/>
+  <circle cx="102" cy="65" r="5" fill="#EF4444"/>
+  <circle cx="118" cy="65" r="5" fill="#F59E0B"/>
+  <circle cx="134" cy="65" r="5" fill="#10B981"/>
+
+  <!-- Code Syntax Lines -->
+  <rect x="110" y="100" width="140" height="8" rx="4" fill="#38BDF8"/>
+  <rect x="260" y="100" width="90" height="8" rx="4" fill="#FDE68A"/>
+  <rect x="130" y="125" width="220" height="8" rx="4" fill="#E2E8F0" opacity="0.6"/>
+  <rect x="130" y="150" width="180" height="8" rx="4" fill="#4ADE80"/>
+  <rect x="150" y="175" width="130" height="8" rx="4" fill="#D5AD61"/>
+  <rect x="110" y="200" width="80" height="8" rx="4" fill="#38BDF8"/>
+
+  <!-- Milestone Badge -->
+  <g transform="translate(420, 160)">
+    <circle cx="0" cy="0" r="42" fill="#142D4B" stroke="#D5AD61" stroke-width="3"/>
+    <text x="0" y="-8" fill="#FDE68A" font-size="10" font-weight="700" text-anchor="middle">MICROSOFT</text>
+    <text x="0" y="10" fill="#FFFFFF" font-size="13" font-weight="800" text-anchor="middle">CLOUD</text>
+    <text x="0" y="24" fill="#D5AD61" font-size="9" font-weight="600" text-anchor="middle">ARCHITECT</text>
+  </g>
+</svg>

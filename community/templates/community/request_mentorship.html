@@ -25,11 +25,17 @@
       </div>
     </div>
 
-    <form method="post">
+    <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
       <div class="form-group">
         <label for="notes">Brief Note / What guidance are you seeking?</label>
         <textarea name="notes" id="notes" class="form-control" rows="4" placeholder="Hello! I am a student in Computer Science interested in software engineering pathways. I would love to ask you a couple of questions about industry practices..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="resume">Attach Resume (PDF, Optional)</label>
+        <input type="file" name="resume" id="resume" class="form-control" accept=".pdf,application/pdf">
+        <span class="form-text">Upload your resume in PDF format so the mentor can review your background before deciding.</span>
       </div>
 
       <button type="submit" class="btn btn-primary" style="width: 100%;">

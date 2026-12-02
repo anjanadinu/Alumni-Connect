@@ -81,11 +81,25 @@ document.addEventListener('DOMContentLoaded', () => {
         ? `<img src="${al.photo_url}" alt="${al.name}" style="width: 100%; height: 100%; object-fit: cover;">`
         : `<span style="font-size: 1.5rem; font-weight: 700; color: #D5AD61;">${initials}</span>`;
 
-      const mentorshipBtn = al.can_request_mentorship
-        ? `<a href="/mentorship/request/${al.id}/" class="btn btn-primary btn-sm" style="margin-top: 1rem; width: 100%;">
-             🤝 Request Mentorship
-           </a>`
-        : '';
+      let mentorshipBtn = '';
+      if (al.can_request_mentorship) {
+        if (al.mentorship_status === 'accepted') {
+          mentorshipBtn = `
+            <span class="status-badge status-accepted" style="width: 100%; text-align: center; display: block; padding: 0.5rem 0.75rem; margin-top: 1rem; border-radius: 6px; font-weight: 600; font-size: 0.85rem;">
+              ✓ Mentorship Accepted
+            </span>`;
+        } else if (al.mentorship_status === 'pending') {
+          mentorshipBtn = `
+            <span class="status-badge status-pending" style="width: 100%; text-align: center; display: block; padding: 0.5rem 0.75rem; margin-top: 1rem; border-radius: 6px; font-weight: 600; font-size: 0.85rem;">
+              ⏳ Request Pending
+            </span>`;
+        } else {
+          mentorshipBtn = `
+            <a href="/mentorship/request/${al.id}/" class="btn btn-primary btn-sm" style="margin-top: 1rem; width: 100%;">
+              🤝 Request Mentorship
+            </a>`;
+        }
+      }
 
       return `
         <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">

@@ -27,16 +27,26 @@
       <nav>
         <ul class="nav-links">
           <li><a href="{% url 'home' %}">Home</a></li>
-          <li><a href="{% url 'about' %}">About Us</a></li>
           <li><a href="{% url 'events_public' %}">Events</a></li>
           <li><a href="{% url 'success_stories_public' %}">Success Stories</a></li>
-          <li><a href="{% url 'contact' %}">Contact Us</a></li>
 
           {% if user.is_authenticated %}
-            <li><a href="{% url 'alumni_directory' %}">Directory</a></li>
+            {% if user.is_superuser or user.profile.role == 'admin' %}
+              <li><a href="{% url 'admin_student_directory' %}">Students</a></li>
+              <li><a href="{% url 'alumni_directory' %}">Alumni</a></li>
+            {% else %}
+              <li><a href="{% url 'alumni_directory' %}">Directory</a></li>
+            {% endif %}
             <li><a href="{% url 'career_opportunities' %}">Careers</a></li>
             <li><a href="{% url 'dashboard_redirect' %}" class="nav-badge">Dashboard</a></li>
+          {% endif %}
 
+          {% if not user.is_authenticated or not user.is_superuser and user.profile.role != 'admin' %}
+            <li><a href="{% url 'about' %}">About Us</a></li>
+            <li><a href="{% url 'contact' %}">Contact Us</a></li>
+          {% endif %}
+
+          {% if user.is_authenticated %}
             <!-- Simple Notification Bell -->
             <li class="notif-bell-wrapper">
               <button class="bell-btn" id="notif-bell-toggle" aria-label="Notifications" type="button">

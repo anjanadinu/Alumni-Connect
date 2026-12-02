@@ -75,7 +75,31 @@
                     <small style="color: #64748B;">{{ req.student.user.email }}</small>
                   </td>
                   <td>{{ req.student.department.name }}<br><small>{{ req.student.course }} ({{ req.student.current_year }})</small></td>
-                  <td style="max-width: 250px;">{{ req.notes|default:"No notes provided." }}</td>
+                  <td style="max-width: 250px; word-wrap: break-word;">
+                    {% if req.notes %}
+                      {% if req.notes|wordcount > 12 %}
+                        <span id="note-short-{{ req.id }}">
+                          {{ req.notes|truncatewords:12 }}
+                          <a href="javascript:void(0);" onclick="document.getElementById('note-short-{{ req.id }}').style.display='none'; document.getElementById('note-full-{{ req.id }}').style.display='inline';" style="color: var(--navy-primary); font-weight: 600; font-size: 0.82rem; text-decoration: underline;">...more</a>
+                        </span>
+                        <span id="note-full-{{ req.id }}" style="display: none;">
+                          {{ req.notes }}
+                          <a href="javascript:void(0);" onclick="document.getElementById('note-full-{{ req.id }}').style.display='none'; document.getElementById('note-short-{{ req.id }}').style.display='inline';" style="color: #64748B; font-weight: 600; font-size: 0.82rem; text-decoration: underline; margin-left: 4px;">show less</a>
+                        </span>
+                      {% else %}
+                        {{ req.notes }}
+                      {% endif %}
+                    {% else %}
+                      No notes provided.
+                    {% endif %}
+                    {% if req.resume %}
+                      <div style="margin-top: 0.4rem;">
+                        <a href="{{ req.resume.url }}" target="_blank" class="btn btn-outline-dark btn-sm" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;">
+                          📄 View Resume (PDF)
+                        </a>
+                      </div>
+                    {% endif %}
+                  </td>
                   <td>
                     <span class="status-badge status-{{ req.status }}">
                       {{ req.get_status_display }}
@@ -83,12 +107,30 @@
                   </td>
                   <td>
                     {% if req.status == 'pending' %}
-                      <div style="display: flex; gap: 0.35rem;">
-                        <a href="{% url 'respond_mentorship' req.id 'accepted' %}" class="btn btn-success btn-sm">Accept</a>
-                        <a href="{% url 'respond_mentorship' req.id 'rejected' %}" class="btn btn-danger btn-sm">Decline</a>
+                      <!-- Acceptance with Contact Details Sharing Modal / Expand -->
+                      <button type="button" class="btn btn-success btn-sm" onclick="document.getElementById('accept-form-{{ req.id }}').style.display='block'; this.style.display='none';">Accept</button>
+                      <a href="{% url 'respond_mentorship' req.id 'rejected' %}" class="btn btn-danger btn-sm" onclick="return confirm('Decline this mentorship request?')">Decline</a>
+
+                      <div id="accept-form-{{ req.id }}" style="display: none; margin-top: 0.5rem; background: #F8FAFC; padding: 0.75rem; border-radius: 6px; border: 1px solid #CBD5E1; text-align: left;">
+                        <form method="post" action="{% url 'respond_mentorship' req.id 'accepted' %}">
+                          {% csrf_token %}
+                          <label style="font-size: 0.78rem; font-weight: 600; color: #142D4B; display: block; margin-bottom: 0.25rem;">
+                            Share Your Contact Info / Guidance Note:
+                          </label>
+                          <textarea name="contact_info" class="form-control" rows="2" style="font-size: 0.8rem; margin-bottom: 0.4rem;" placeholder="e.g. Email: {{ profile.user.email }}, Phone: +91 9876543210, LinkedIn / Google Meet: https://meet.google.com/xyz">Email: {{ profile.user.email }}</textarea>
+                          <div style="display: flex; gap: 0.35rem;">
+                            <button type="submit" class="btn btn-success btn-sm" style="font-size: 0.75rem;">Confirm & Send Contact Info</button>
+                            <button type="button" class="btn btn-outline-dark btn-sm" style="font-size: 0.75rem;" onclick="document.getElementById('accept-form-{{ req.id }}').style.display='none'; this.closest('td').querySelector('button').style.display='inline-flex';">Cancel</button>
+                          </div>
+                        </form>
                       </div>
                     {% else %}
-                      <small style="color: #64748B;">Responded</small>
+                      <span class="status-badge status-{{ req.status }}">{{ req.get_status_display }}</span>
+                      {% if req.contact_info %}
+                        <div style="font-size: 0.75rem; color: #475569; margin-top: 0.25rem; font-style: italic;">
+                          Shared: {{ req.contact_info|truncatechars:40 }}
+                        </div>
+                      {% endif %}
                     {% endif %}
                   </td>
                 </tr>
@@ -152,10 +194,16 @@
       {% if my_stories %}
         <div class="grid-2">
           {% for st in my_stories %}
-            <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; background: #FAFBFD;">
-              <h4 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.05rem;">{{ st.title }}</h4>
-              <p style="font-size: 0.8rem; color: #64748B; margin: 0.35rem 0;">Published on {{ st.created_at|date:"M d, Y" }}</p>
-              <p style="font-size: 0.85rem; color: #475569;">{{ st.description|truncatewords:20 }}</p>
+            <div style="border: 1px solid #E2E8F0; border-radius: 8px; padding: 1.25rem; background: #FAFBFD; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h4 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.05rem; margin-bottom: 0.25rem;">{{ st.title }}</h4>
+                <p style="font-size: 0.8rem; color: #64748B; margin-bottom: 0.5rem;">Published on {{ st.created_at|date:"M d, Y" }}</p>
+                <p style="font-size: 0.85rem; color: #475569; line-height: 1.6;">{{ st.description|truncatewords:20 }}</p>
+              </div>
+              <div style="margin-top: 1rem; border-top: 1px solid #E2E8F0; padding-top: 0.5rem; display: flex; gap: 0.5rem; justify-content: flex-end;">
+                <a href="{% url 'edit_success_story' st.id %}" class="btn btn-outline-dark btn-sm">✏️ Edit</a>
+                <a href="{% url 'delete_success_story' st.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete your story \'{{ st.title }}\'?')">Delete</a>
+              </div>
             </div>
           {% endfor %}
         </div>

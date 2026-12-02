@@ -1,42 +1,65 @@
 {% extends 'community/base.html' %}
 
-{% block title %}College Contact Information - Westbridge College{% endblock %}
+{% block title %}Contact Us - Westbridge College{% endblock %}
 
 {% block content %}
-<div style="max-width: 800px; margin: 0 auto;">
-  <div class="section-header">
-    <div>
-      <h2>Contact Us</h2>
-      <p>Institutional contact details for Westbridge College</p>
-    </div>
+<div style="max-width: 860px; margin: 1.5rem auto;">
+  <div class="section-header" style="text-align: center; margin-bottom: 2rem; display: block; border-bottom: none;">
+    <h2 style="font-size: 2rem;">Get in Touch</h2>
+    <p style="font-size: 1rem; margin-top: 0.35rem;">We're here to assist students, alumni, and campus visitors</p>
   </div>
 
-  <div class="card" style="margin-bottom: 2rem;">
-    <p style="color: #64748B; font-size: 0.9rem; margin-bottom: 1.5rem;">
-      <em>Note: Westbridge College is a fictional university created for DBMS and Full-Stack Web Development demonstrations. The contact details below are for illustrative purposes.</em>
-    </p>
-
-    <div class="grid-2">
+  <div class="grid-2" style="gap: 1.5rem; margin-bottom: 2rem;">
+    <!-- Address Card -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--navy-primary); padding: 1.75rem;">
       <div>
-        <h4 style="color: var(--navy-primary); font-family: var(--font-serif); font-size: 1.1rem; margin-bottom: 0.5rem;">Campus Address</h4>
-        <p style="color: #475569; line-height: 1.7;">
-          Westbridge College of Engineering & Technology<br>
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(20, 45, 75, 0.08); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+            📍
+          </div>
+          <div>
+            <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.2rem; margin: 0;">Campus Address</h3>
+            <span style="font-size: 0.8rem; color: #64748B;">Main Academic Complex</span>
+          </div>
+        </div>
+
+        <p style="color: #475569; line-height: 1.8; font-size: 0.95rem;">
+          <strong>Westbridge College of Engineering & Technology</strong><br>
           Dean of Alumni Relations & Student Affairs<br>
           Administrative Block, Knowledge Park Campus<br>
-          Off Outer Ring Road, Whitefield Corridor<br>
+          Whitefield Corridor, Outer Ring Road<br>
           Bengaluru, Karnataka – 560066, India
         </p>
       </div>
 
+      <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #E2E8F0; font-size: 0.85rem; color: #64748B;">
+        🏢 Office: Room 104, Ground Floor, Admin Block
+      </div>
+    </div>
+
+    <!-- Communication Details Card -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--gold-accent); padding: 1.75rem;">
       <div>
-        <h4 style="color: var(--navy-primary); font-family: var(--font-serif); font-size: 1.1rem; margin-bottom: 0.5rem;">Direct Inquiries</h4>
-        <p style="color: #475569; line-height: 1.7;">
-          <strong>Alumni Cell:</strong> alumni@westbridge.edu.in<br>
-          <strong>Admissions & Student Affairs:</strong> registrar@westbridge.edu.in<br>
-          <strong>Landline / Desk:</strong> +91 (080) 4920-8800<br>
-          <strong>Alumni Helpline:</strong> +91 98450 12345<br>
-          <strong>Office Hours:</strong> Monday – Saturday: 9:00 AM – 5:00 PM IST
-        </p>
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(213, 173, 97, 0.15); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+            📞
+          </div>
+          <div>
+            <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.2rem; margin: 0;">Inquiries & Helpline</h3>
+            <span style="font-size: 0.8rem; color: #64748B;">Direct Contacts</span>
+          </div>
+        </div>
+
+        <div style="color: #475569; font-size: 0.95rem; line-height: 2;">
+          <p>📧 <strong>Alumni Cell:</strong> <a href="mailto:alumni@westbridge.edu.in" style="color: var(--navy-secondary); font-weight: 500;">alumni@westbridge.edu.in</a></p>
+          <p>📧 <strong>Student Affairs:</strong> <a href="mailto:registrar@westbridge.edu.in" style="color: var(--navy-secondary); font-weight: 500;">registrar@westbridge.edu.in</a></p>
+          <p>📞 <strong>Campus Desk:</strong> +91 (080) 4920-8800</p>
+          <p>📱 <strong>Alumni Helpline:</strong> +91 98450 12345</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #E2E8F0; font-size: 0.85rem; color: #64748B;">
+        ⏰ Monday – Saturday: 9:00 AM – 5:00 PM IST
       </div>
     </div>
   </div>

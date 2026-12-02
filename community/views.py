@@ -109,10 +109,17 @@ def event_detail_view(request, event_id):
     if profile:
         is_registered = EventRegistration.objects.filter(user_profile=profile, event=event).exists()
 
+    registrations = None
+    if request.user.is_authenticated and (request.user.is_superuser or (profile and profile.role == 'admin')):
+        registrations = EventRegistration.objects.filter(event=event).select_related(
+            'user_profile__user', 'user_profile__department'
+        ).order_by('-registered_at')
+
     return render(request, 'community/event_detail.html', {
         'event': event,
         'profile': profile,
         'is_registered': is_registered,
+        'registrations': registrations,
     })
 
 def success_stories_public_view(request):
@@ -194,6 +201,7 @@ def register_student_view(request):
         form = StudentRegistrationForm(request.POST, request.FILES)
         if form.is_valid():
             full_name = form.cleaned_data['full_name']
+            username = form.cleaned_data['username']
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
             student_id = form.cleaned_data['student_id']
@@ -206,8 +214,7 @@ def register_student_view(request):
             first_name = names[0]
             last_name = names[1] if len(names) > 1 else ''
 
-            # Create User
-            username = email.split('@')[0] + "_" + student_id[-4:]
+            # Create User with user-chosen username
             user = User.objects.create_user(
                 username=username,
                 email=email,
@@ -249,6 +256,7 @@ def register_alumni_view(request):
         form = AlumniRegistrationForm(request.POST, request.FILES)
         if form.is_valid():
             full_name = form.cleaned_data['full_name']
+            username = form.cleaned_data['username']
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
             department = form.cleaned_data['department']
@@ -264,14 +272,6 @@ def register_alumni_view(request):
             names = full_name.split(' ', 1)
             first_name = names[0]
             last_name = names[1] if len(names) > 1 else ''
-
-            username = email.split('@')[0] + "_alumni"
-            # Ensure unique username
-            base_user = username
-            counter = 1
-            while User.objects.filter(username=username).exists():
-                username = f"{base_user}{counter}"
-                counter += 1
 
             user = User.objects.create_user(
                 username=username,
@@ -402,8 +402,10 @@ def admin_dashboard_view(request):
     - Quick actions to User Management, Department Management, Event Management, etc.
     """
     profile = get_user_profile(request.user)
-    total_students = UserProfile.objects.filter(role='student').count()
-    total_alumni = UserProfile.objects.filter(role='alumni').count()
+    # Only approved students count towards "Enrolled Students"
+    total_students = UserProfile.objects.filter(role='student', approval_status='approved').count()
+    # Only approved alumni count towards "Verified Alumni"
+    total_alumni = UserProfile.objects.filter(role='alumni', approval_status='approved').count()
     pending_users = UserProfile.objects.filter(approval_status='pending').count()
     total_events = Event.objects.count()
     pending_careers = CareerOpportunity.objects.filter(status='pending').count()
@@ -458,8 +460,71 @@ def profile_edit_view(request):
     })
 
 # ==============================================================================
-# ALUMNI DIRECTORY & FETCH API SEARCH
+# ALUMNI & STUDENT DIRECTORIES (FETCH API & VIEWS)
 # ==============================================================================
+
+@require_admin
+def admin_student_directory_view(request):
+    """
+    Dedicated Student Directory for Administrators.
+    Displays only approved student profiles. Excludes pending and rejected profiles.
+    """
+    departments = Department.objects.all()
+    # Show only approved student profiles in directory
+    students_list = UserProfile.objects.filter(role='student', approval_status='approved').select_related('user', 'department').order_by('-created_at')
+    
+    return render(request, 'community/admin_student_directory.html', {
+        'departments': departments,
+        'students_list': students_list,
+    })
+
+@require_admin
+def admin_student_search_api(request):
+    """
+    Fetch API asynchronous endpoint for student directory search.
+    Enables administrators to filter approved students by name, department, roll number, and course.
+    """
+    name_query = request.GET.get('name', '').strip()
+    dept_id = request.GET.get('department', '').strip()
+    status_query = request.GET.get('status', '').strip()
+    year_query = request.GET.get('year', '').strip()
+
+    # Show only approved student profiles in directory
+    qs = UserProfile.objects.filter(role='student', approval_status='approved').select_related('user', 'department')
+
+    if name_query:
+        qs = qs.filter(
+            Q(user__first_name__icontains=name_query) |
+            Q(user__last_name__icontains=name_query) |
+            Q(user__username__icontains=name_query) |
+            Q(student_id__icontains=name_query) |
+            Q(course__icontains=name_query)
+        )
+    if dept_id:
+        qs = qs.filter(department_id=dept_id)
+    if status_query == 'approved':
+        qs = qs.filter(approval_status='approved')
+    if year_query:
+        qs = qs.filter(current_year__icontains=year_query)
+
+    results = []
+    for s in qs:
+        results.append({
+            'id': s.id,
+            'name': s.user.get_full_name() or s.user.username,
+            'username': s.user.username,
+            'email': s.user.email,
+            'student_id': s.student_id or 'N/A',
+            'department': s.department.name if s.department else 'N/A',
+            'course': s.course or 'N/A',
+            'current_year': s.current_year or 'N/A',
+            'approval_status': s.approval_status,
+            'approval_display': s.get_approval_status_display(),
+            'photo_url': s.photo.url if s.photo else '',
+            'created_at': s.created_at.strftime("%b %d, %Y"),
+        })
+
+    return JsonResponse({'status': 'success', 'count': len(results), 'students': results})
 
 @require_approved_member
 def alumni_directory_view(request):
@@ -476,10 +541,25 @@ def alumni_directory_view(request):
 
     # Initial query
     alumni_list = UserProfile.objects.filter(role='alumni', approval_status='approved').select_related('user', 'department')
+
+    current_profile = get_user_profile(request.user)
+    student_requests = {}
+    if current_profile and current_profile.role == 'student':
+        # Map alumni_id to status ('pending', 'accepted', 'rejected')
+        # In case multiple requests exist historically, prioritize 'accepted' then 'pending'
+        reqs = MentorshipRequest.objects.filter(student=current_profile).order_by('created_at')
+        for r in reqs:
+            student_requests[r.alumni_id] = r.status
+
+    # Attach mentorship_status to each alumni object for convenient template access
+    for al in alumni_list:
+        al.mentorship_status = student_requests.get(al.id, None)
+
     return render(request, 'community/alumni_directory.html', {
         'departments': departments,
         'graduation_years': graduation_years,
         'alumni_list': alumni_list,
+        'student_requests': student_requests,
     })
 
 @require_approved_member
@@ -519,6 +599,12 @@ def directory_search_api(request):
     current_profile = get_user_profile(request.user)
     is_student = (current_profile.role == 'student') if current_profile else False
 
+    student_requests = {}
+    if is_student and current_profile:
+        reqs = MentorshipRequest.objects.filter(student=current_profile).order_by('created_at')
+        for r in reqs:
+            student_requests[r.alumni_id] = r.status
+
     for al in qs:
         results.append({
             'id': al.id,
@@ -533,6 +619,7 @@ def directory_search_api(request):
             'interests': al.interests or '',
             'photo_url': al.photo.url if al.photo else '',
             'can_request_mentorship': is_student,
+            'mentorship_status': student_requests.get(al.id, None),
         })
 
     return JsonResponse({'status': 'success', 'count': len(results), 'alumni': results})
@@ -551,8 +638,27 @@ def request_mentorship_view(request, alumni_id):
 
     alumni_profile = get_object_or_404(UserProfile, id=alumni_id, role='alumni', approval_status='approved')
 
+    # Check if there is already an accepted or pending request
+    existing_accepted = MentorshipRequest.objects.filter(
+        student=student_profile,
+        alumni=alumni_profile,
+        status='accepted'
+    ).first()
+    if existing_accepted:
+        messages.info(request, f"You already have an active/accepted mentorship connection with {alumni_profile.user.get_full_name() or alumni_profile.user.username}.")
+        return redirect('student_dashboard')
+
     if request.method == 'POST':
         notes = request.POST.get('notes', '').strip()
+        resume = request.FILES.get('resume')
+
+        if resume and not resume.name.lower().endswith('.pdf'):
+            messages.error(request, "Invalid file format. Please upload your resume as a PDF (.pdf) file.")
+            return render(request, 'community/request_mentorship.html', {
+                'alumni': alumni_profile,
+                'student': student_profile,
+            })
+
         # Prevent duplicate pending requests
         existing = MentorshipRequest.objects.filter(
             student=student_profile,
@@ -567,6 +673,7 @@ def request_mentorship_view(request, alumni_id):
                 student=student_profile,
                 alumni=alumni_profile,
                 notes=notes,
+                resume=resume,
                 status='pending'
             )
             create_notification(
@@ -585,22 +692,43 @@ def request_mentorship_view(request, alumni_id):
 
 @require_approved_member
 def respond_mentorship_view(request, request_id, action):
-    """Allows an alumnus to Accept or Reject a student mentorship request."""
+    """
+    Allows an alumnus to Accept (with optional contact details / guidance note) or Reject a student mentorship request.
+    """
     alumni_profile = get_user_profile(request.user)
     req = get_object_or_404(MentorshipRequest, id=request_id)
 
     if req.alumni != alumni_profile and not request.user.is_superuser:
         return HttpResponseForbidden("You are not authorized to respond to this request.")
 
-    if action in ['accepted', 'rejected']:
-        req.status = action
+    if action == 'accepted':
+        # Accept action can come via GET or POST with contact info
+        contact_info = request.POST.get('contact_info', '').strip() if request.method == 'POST' else ''
+        if not contact_info:
+            # Fallback to alumni's email if not explicitly provided
+            contact_info = f"Email: {alumni_profile.user.email}"
+            if alumni_profile.current_job and alumni_profile.company:
+                contact_info += f" ({alumni_profile.current_job} @ {alumni_profile.company})"
+
+        req.status = 'accepted'
+        req.contact_info = contact_info
         req.save()
         create_notification(
             req.student,
-            f"Your mentorship request to {alumni_profile.user.get_full_name() or alumni_profile.user.username} was {action}.",
+            f"Great news! {alumni_profile.user.get_full_name() or alumni_profile.user.username} accepted your mentorship request and shared contact info.",
             "/dashboard/student/"
         )
-        messages.success(request, f"Mentorship request {action} successfully.")
+        messages.success(request, f"Mentorship request accepted and your contact information has been shared with {req.student.user.get_full_name() or req.student.user.username}.")
+
+    elif action == 'rejected':
+        req.status = 'rejected'
+        req.save()
+        create_notification(
+            req.student,
+            f"Your mentorship request to {alumni_profile.user.get_full_name() or alumni_profile.user.username} was not accepted at this time.",
+            "/dashboard/student/"
+        )
+        messages.info(request, "Mentorship request declined.")
     else:
         messages.error(request, "Invalid action.")
 
@@ -700,6 +828,14 @@ def event_register_view(request, event_id):
 
     if created:
         create_notification(profile, f"You have successfully registered for {event.title}.", f"/events/{event.id}/")
+        # Notify admins about the new event registration
+        member_name = profile.user.get_full_name() or profile.user.username
+        for adm in UserProfile.objects.filter(role='admin'):
+            create_notification(
+                adm,
+                f"{member_name} ({profile.get_role_display()}) registered for '{event.title}'.",
+                f"/events/{event.id}/"
+            )
         messages.success(request, f"You are now registered for '{event.title}'!")
     else:
         messages.info(request, "You are already registered for this event.")
@@ -721,7 +857,7 @@ def admin_event_create_view(request):
     """Admin creates a new event."""
     profile = get_user_profile(request.user)
     if request.method == 'POST':
-        form = EventForm(request.POST)
+        form = EventForm(request.POST, request.FILES)
         if form.is_valid():
             event = form.save(commit=False)
             event.created_by = profile
@@ -767,6 +903,49 @@ def submit_success_story_view(request):
         form = SuccessStoryForm()
 
     return render(request, 'community/submit_story.html', {'form': form})
+
+@require_approved_member
+def edit_success_story_view(request, story_id):
+    """Allows alumni to edit only their own posted success story."""
+    profile = get_user_profile(request.user)
+    story = get_object_or_404(SuccessStory, id=story_id)
+
+    # Permission check: Author or Superuser/Admin
+    if story.submitted_by != profile and not (request.user.is_superuser or (profile and profile.role == 'admin')):
+        return HttpResponseForbidden("You can only edit stories that you authored.")
+
+    if request.method == 'POST':
+        form = SuccessStoryForm(request.POST, request.FILES, instance=story)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Your story '{story.title}' has been updated successfully!")
+            return redirect('success_stories_public')
+    else:
+        form = SuccessStoryForm(instance=story)
+
+    return render(request, 'community/edit_story.html', {
+        'form': form,
+        'story': story,
+    })
+
+@require_approved_member
+def delete_success_story_view(request, story_id):
+    """Allows alumni to delete only their own posted success story."""
+    profile = get_user_profile(request.user)
+    story = get_object_or_404(SuccessStory, id=story_id)
+
+    # Permission check: Author or Superuser/Admin
+    if story.submitted_by != profile and not (request.user.is_superuser or (profile and profile.role == 'admin')):
+        return HttpResponseForbidden("You can only delete stories that you authored.")
+
+    story_title = story.title
+    story.delete()
+    messages.success(request, f"Your story '{story_title}' has been deleted.")
+    
+    # Return to previous page or dashboard
+    if profile and profile.role == 'alumni':
+        return redirect('alumni_dashboard')
+    return redirect('success_stories_public')
 
 @require_admin
 def admin_delete_story_view(request, story_id):
@@ -818,7 +997,10 @@ def admin_user_action_view(request, profile_id, action):
 @require_admin
 def admin_department_management_view(request):
     """Admin adds, views and manages college departments."""
-    departments = Department.objects.annotate(profile_count=Count('profiles'))
+    # Count only approved enrolled profiles for each department
+    departments = Department.objects.annotate(
+        profile_count=Count('profiles', filter=Q(profiles__approval_status='approved'))
+    )
     if request.method == 'POST':
         form = DepartmentForm(request.POST)
         if form.is_valid():

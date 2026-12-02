@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgLib" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#142D4B"/>
+      <stop offset="100%" stop-color="#24446D"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bgLib)"/>
+
+  <!-- Arch Windows -->
+  <path d="M 80 80 Q 150 20 220 80 L 220 340 L 80 340 Z" fill="#F8FAFC" opacity="0.12"/>
+  <path d="M 260 80 Q 330 20 400 80 L 400 340 L 260 340 Z" fill="#F8FAFC" opacity="0.12"/>
+  <path d="M 440 80 Q 510 20 580 80 L 580 340 L 440 340 Z" fill="#F8FAFC" opacity="0.12"/>
+
+  <!-- Bookshelf Rows -->
+  <rect x="60" y="160" width="480" height="10" fill="#D5AD61"/>
+  <rect x="60" y="240" width="480" height="10" fill="#D5AD61"/>
+  <rect x="60" y="320" width="480" height="10" fill="#D5AD61"/>
+
+  <!-- Stylized Books Row 1 -->
+  <g opacity="0.85">
+    <rect x="80" y="100" width="18" height="60" fill="#E2E8F0" rx="2"/>
+    <rect x="102" y="110" width="16" height="50" fill="#D5AD61" rx="2"/>
+    <rect x="122" y="95" width="22" height="65" fill="#3B82F6" rx="2"/>
+    <rect x="148" y="105" width="20" height="55" fill="#10B981" rx="2"/>
+    <rect x="172" y="100" width="16" height="60" fill="#F59E0B" rx="2"/>
+    <rect x="280" y="105" width="24" height="55" fill="#CBD5E1" rx="2"/>
+    <rect x="308" y="95" width="18" height="65" fill="#D5AD61" rx="2"/>
+    <rect x="330" y="110" width="20" height="50" fill="#93C5FD" rx="2"/>
+    <rect x="460" y="90" width="22" height="70" fill="#D5AD61" rx="2"/>
+    <rect x="486" y="100" width="20" height="60" fill="#EF4444" rx="2"/>
+  </g>
+
+  <!-- Reading Table & Lamp -->
+  <ellipse cx="300" cy="350" rx="140" ry="25" fill="#0A1828"/>
+  <rect x="290" y="270" width="20" height="80" fill="#CBD5E1"/>
+  <path d="M 270 270 Q 300 240 330 270 Z" fill="#D5AD61"/>
+  <circle cx="300" cy="285" r="35" fill="#FDE68A" opacity="0.35"/>
+
+  <!-- Academic Excellence Badge in Center -->
+  <g transform="translate(300, 180)">
+    <circle cx="0" cy="0" r="45" fill="#142D4B" stroke="#D5AD61" stroke-width="4"/>
+    <path d="M -22 -6 L 0 -18 L 22 -6 L 0 6 Z" fill="#D5AD61"/>
+    <polygon points="0,6 18,-4 18,12 0,22 -18,12 -18,-4" fill="#D5AD61" opacity="0.8"/>
+  </g>
+</svg>

@@ -1,0 +1,239 @@
+{% extends 'community/base.html' %}
+{% load static %}
+
+{% block title %}Student Directory - Administrator Portal{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h2>Student Directory</h2>
+    <p>Comprehensive roster of all registered students including academic details and approval statuses</p>
+  </div>
+  <div>
+    <span id="student-count" style="font-weight: 600; color: var(--navy-primary); font-size: 0.95rem;">
+      {{ students_list.count }} Students Found
+    </span>
+  </div>
+</div>
+
+<!-- Search & Filter Controls (Fetch API powered) -->
+<div class="card" style="margin-bottom: 2rem; background: #ffffff;">
+  <form id="student-filter-form" onsubmit="event.preventDefault();" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: flex-end;">
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="search-student-name">Search Name / Roll No.</label>
+      <input type="text" id="search-student-name" class="form-control" placeholder="e.g. Aarav, WB2023CS...">
+    </div>
+
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="filter-student-dept">Department</label>
+      <select id="filter-student-dept" class="form-select">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+          <option value="{{ d.id }}">{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="filter-student-year">Year of Study</label>
+      <select id="filter-student-year" class="form-select">
+        <option value="">All Years</option>
+        <option value="1st Year">1st Year</option>
+        <option value="2nd Year">2nd Year</option>
+        <option value="3rd Year">3rd Year</option>
+        <option value="4th Year">4th Year</option>
+        <option value="Postgraduate">Postgraduate</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="filter-student-status">Account Status</label>
+      <select id="filter-student-status" class="form-select">
+        <option value="">All Approved</option>
+        <option value="approved">Approved</option>
+      </select>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="button" id="btn-reset-student-filters" class="btn btn-outline-dark" style="width: 100%;">Reset</button>
+    </div>
+  </form>
+
+  <div id="student-search-loading" style="display: none; font-size: 0.85rem; color: #64748B; margin-top: 0.75rem; text-align: center;">
+    <em>Filtering student records...</em>
+  </div>
+</div>
+
+<!-- Student Profiles Grid (Dynamically updated via Fetch API) -->
+<div id="student-directory-results" class="grid-3">
+  {% for s in students_list %}
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-left: 4px solid {% if s.approval_status == 'approved' %}var(--success-color){% elif s.approval_status == 'pending' %}var(--warning-color){% else %}var(--danger-color){% endif %};">
+      <div>
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--navy-primary); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid var(--gold-accent);">
+            {% if s.photo %}
+              <img src="{{ s.photo.url }}" alt="{{ s.user.get_full_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+            {% else %}
+              <span style="font-size: 1.3rem; font-weight: 700; color: var(--gold-accent);">
+                {{ s.user.first_name|default:s.user.username|first|upper }}
+              </span>
+            {% endif %}
+          </div>
+          <div style="flex: 1;">
+            <h3 style="font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.15rem; margin-bottom: 0.2rem; line-height: 1.25;">
+              {{ s.user.get_full_name|default:s.user.username }}
+            </h3>
+            <p style="font-size: 0.82rem; font-weight: 600; color: #1E3E66;">Roll No: {{ s.student_id|default:"N/A" }}</p>
+          </div>
+        </div>
+
+        <div style="font-size: 0.85rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem; line-height: 1.7;">
+          <p><strong>Department:</strong> {{ s.department.name|default:"General" }}</p>
+          <p><strong>Programme:</strong> {{ s.course|default:"Not specified" }}</p>
+          <p><strong>Year of Study:</strong> {{ s.current_year|default:"Not specified" }}</p>
+          <p><strong>Email:</strong> <a href="mailto:{{ s.user.email }}" style="color: var(--navy-secondary);">{{ s.user.email }}</a></p>
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+        <span class="status-badge status-{{ s.approval_status }}">
+          {{ s.get_approval_status_display }}
+        </span>
+
+        {% if s.approval_status == 'pending' %}
+          <div style="display: flex; gap: 0.35rem;">
+            <a href="{% url 'admin_user_action' s.id 'approve' %}" class="btn btn-success btn-sm">Approve</a>
+            <a href="{% url 'admin_user_action' s.id 'reject' %}" class="btn btn-danger btn-sm">Reject</a>
+          </div>
+        {% else %}
+          <span style="font-size: 0.75rem; color: #94A3B8;">Registered {{ s.created_at|date:"M d, Y" }}</span>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center; color: #64748B; padding: 3rem;">
+      <h3 style="color: var(--navy-primary); font-family: var(--font-serif); margin-bottom: 0.5rem;">No Students Registered</h3>
+      <p>As students submit registration forms, their student profiles appear here.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const nameInput = document.getElementById('search-student-name');
+  const deptSelect = document.getElementById('filter-student-dept');
+  const yearSelect = document.getElementById('filter-student-year');
+  const statusSelect = document.getElementById('filter-student-status');
+  const resetBtn = document.getElementById('btn-reset-student-filters');
+  const resultsContainer = document.getElementById('student-directory-results');
+  const countDisplay = document.getElementById('student-count');
+  const loadingIndicator = document.getElementById('student-search-loading');
+
+  let debounceTimer;
+
+  function performSearch() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(fetchStudents, 250);
+  }
+
+  async function fetchStudents() {
+    if (loadingIndicator) loadingIndicator.style.display = 'block';
+
+    const params = new URLSearchParams();
+    if (nameInput && nameInput.value.trim()) params.append('name', nameInput.value.trim());
+    if (deptSelect && deptSelect.value) params.append('department', deptSelect.value);
+    if (yearSelect && yearSelect.value) params.append('year', yearSelect.value);
+    if (statusSelect && statusSelect.value) params.append('status', statusSelect.value);
+
+    try {
+      const response = await fetch(`/api/admin/students/search/?${params.toString()}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const data = await response.json();
+      renderStudents(data.students);
+      if (countDisplay) countDisplay.textContent = `${data.count} Students Found`;
+    } catch (err) {
+      console.error(err);
+    } finally {
+      if (loadingIndicator) loadingIndicator.style.display = 'none';
+    }
+  }
+
+  function renderStudents(students) {
+    if (!students || students.length === 0) {
+      resultsContainer.innerHTML = `
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem;">
+          <h3 style="color: var(--navy-primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem;">No Matching Students Found</h3>
+          <p style="color: #64748B;">Try adjusting your search criteria or resetting filters.</p>
+        </div>
+      `;
+      return;
+    }
+
+    resultsContainer.innerHTML = students.map(s => {
+      const initials = s.name ? s.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'ST';
+      const avatar = s.photo_url 
+        ? `<img src="${s.photo_url}" alt="${s.name}" style="width: 100%; height: 100%; object-fit: cover;">`
+        : `<span style="font-size: 1.3rem; font-weight: 700; color: #D5AD61;">${initials}</span>`;
+
+      const borderCol = s.approval_status === 'approved' ? '#10B981' : (s.approval_status === 'pending' ? '#F59E0B' : '#EF4444');
+      const actionHtml = s.approval_status === 'pending' 
+        ? `<div style="display: flex; gap: 0.35rem;">
+             <a href="/admin/users/${s.id}/approve/" class="btn btn-success btn-sm">Approve</a>
+             <a href="/admin/users/${s.id}/reject/" class="btn btn-danger btn-sm">Reject</a>
+           </div>`
+        : `<span style="font-size: 0.75rem; color: #94A3B8;">Registered ${s.created_at}</span>`;
+
+      return `
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-left: 4px solid ${borderCol};">
+          <div>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+              <div style="width: 56px; height: 56px; border-radius: 50%; background: #142D4B; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid #D5AD61;">
+                ${avatar}
+              </div>
+              <div style="flex: 1;">
+                <h3 style="font-family: 'Playfair Display', serif; color: #142D4B; font-size: 1.15rem; margin-bottom: 0.2rem; line-height: 1.25;">
+                  ${s.name}
+                </h3>
+                <p style="font-size: 0.82rem; font-weight: 600; color: #1E3E66;">Roll No: ${s.student_id}</p>
+              </div>
+            </div>
+
+            <div style="font-size: 0.85rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem; line-height: 1.7;">
+              <p><strong>Department:</strong> ${s.department}</p>
+              <p><strong>Programme:</strong> ${s.course}</p>
+              <p><strong>Year of Study:</strong> ${s.current_year}</p>
+              <p><strong>Email:</strong> <a href="mailto:${s.email}" style="color: #1E3E66;">${s.email}</a></p>
+            </div>
+          </div>
+
+          <div style="margin-top: 1rem; border-top: 1px solid #E2E8F0; padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+            <span class="status-badge status-${s.approval_status}">
+              ${s.approval_display}
+            </span>
+            ${actionHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  if (nameInput) nameInput.addEventListener('input', performSearch);
+  if (deptSelect) deptSelect.addEventListener('change', performSearch);
+  if (yearSelect) yearSelect.addEventListener('change', performSearch);
+  if (statusSelect) statusSelect.addEventListener('change', performSearch);
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (nameInput) nameInput.value = '';
+      if (deptSelect) deptSelect.value = '';
+      if (yearSelect) yearSelect.value = '';
+      if (statusSelect) statusSelect.value = '';
+      fetchStudents();
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -95,9 +95,19 @@
 
       <div>
         {% if user.profile.role == 'student' %}
-          <a href="{% url 'request_mentorship' al.id %}" class="btn btn-primary btn-sm" style="margin-top: 1rem; width: 100%;">
-            🤝 Request Mentorship
-          </a>
+          {% if al.mentorship_status == 'accepted' %}
+            <span class="status-badge status-accepted" style="width: 100%; text-align: center; display: block; padding: 0.5rem 0.75rem; margin-top: 1rem; border-radius: 6px; font-weight: 600; font-size: 0.85rem;">
+              ✓ Mentorship Accepted
+            </span>
+          {% elif al.mentorship_status == 'pending' %}
+            <span class="status-badge status-pending" style="width: 100%; text-align: center; display: block; padding: 0.5rem 0.75rem; margin-top: 1rem; border-radius: 6px; font-weight: 600; font-size: 0.85rem;">
+              ⏳ Request Pending
+            </span>
+          {% else %}
+            <a href="{% url 'request_mentorship' al.id %}" class="btn btn-primary btn-sm" style="margin-top: 1rem; width: 100%;">
+              🤝 Request Mentorship
+            </a>
+          {% endif %}
         {% endif %}
       </div>
     </div>

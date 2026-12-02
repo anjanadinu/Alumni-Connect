@@ -39,7 +39,24 @@
                 <strong>{{ req.alumni.user.get_full_name|default:req.alumni.user.username }}</strong><br>
                 <small style="color: #64748B;">{{ req.alumni.current_job }} @ {{ req.alumni.company }}</small>
               </td>
-              <td style="max-width: 250px;">{{ req.notes|default:"No custom note." }}</td>
+              <td style="max-width: 250px; word-wrap: break-word;">
+                {% if req.notes %}
+                  {% if req.notes|wordcount > 12 %}
+                    <span id="admin-note-short-{{ req.id }}">
+                      {{ req.notes|truncatewords:12 }}
+                      <a href="javascript:void(0);" onclick="document.getElementById('admin-note-short-{{ req.id }}').style.display='none'; document.getElementById('admin-note-full-{{ req.id }}').style.display='inline';" style="color: var(--navy-primary); font-weight: 600; font-size: 0.82rem; text-decoration: underline;">...more</a>
+                    </span>
+                    <span id="admin-note-full-{{ req.id }}" style="display: none;">
+                      {{ req.notes }}
+                      <a href="javascript:void(0);" onclick="document.getElementById('admin-note-full-{{ req.id }}').style.display='none'; document.getElementById('admin-note-short-{{ req.id }}').style.display='inline';" style="color: #64748B; font-weight: 600; font-size: 0.82rem; text-decoration: underline; margin-left: 4px;">show less</a>
+                    </span>
+                  {% else %}
+                    {{ req.notes }}
+                  {% endif %}
+                {% else %}
+                  No custom note.
+                {% endif %}
+              </td>
               <td>{{ req.created_at|date:"M d, Y" }}</td>
               <td>
                 <span class="status-badge status-{{ req.status }}">

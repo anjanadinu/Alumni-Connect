@@ -95,6 +95,7 @@ class Event(models.Model):
     venue = models.CharField(max_length=200)
     description = models.TextField(blank=True, default='')
     capacity = models.PositiveIntegerField(default=100, validators=[MinValueValidator(1)])
+    image = models.FileField(upload_to='events/', blank=True, null=True)
     created_by = models.ForeignKey(UserProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_events')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -150,7 +151,9 @@ class MentorshipRequest(models.Model):
     student = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='sent_mentorship_requests')
     alumni = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='received_mentorship_requests')
     notes = models.TextField(blank=True, default='')
+    resume = models.FileField(upload_to='resumes/', blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    contact_info = models.TextField(blank=True, default='')  # Email, Phone, LinkedIn, or Meeting Link shared by alumni
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
